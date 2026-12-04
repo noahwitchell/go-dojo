@@ -75,6 +75,19 @@ details.setup[open] summary { margin-bottom: 10px; }
 .coach.bad { background: var(--red-soft); border-color: var(--accent); } .coach.bad .tag { background: var(--accent); }
 .coach p { min-width: 0; }
 
+/* history */
+.progressbox { background: var(--card); border: 1.5px solid var(--line); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+.prow { display: flex; justify-content: space-between; gap: 10px; align-items: center; font-size: 14px; line-height: 1.35; }
+.prow .muted { font-size: 12.5px; }
+.prow .pnote { font-size: 12px; font-weight: 700; color: var(--soft); text-align: right; flex: none; max-width: 42%; }
+.prow.ready .pnote { color: var(--green); }
+.gcard { text-align: left; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); border-radius: 12px; padding: 10px; cursor: pointer; display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; align-items: center; font: inherit; }
+.gcard canvas { width: 64px; height: 64px; border-radius: 4px; }
+.gcard .body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.gcard .t { font: 18px/1.15 var(--serif); }
+.gcard .s { font-size: 12.5px; color: var(--soft); }
+.gcard.win { border-color: var(--green); }
+#rSlider { width: 100%; accent-color: var(--ink); height: 28px; }
 /* drills */
 .concepts { display: flex; flex-direction: column; gap: 10px; }
 .concept { text-align: left; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); border-radius: 12px; padding: 12px; cursor: pointer; display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 12px; align-items: center; font: inherit; }
@@ -128,6 +141,7 @@ nav.tabs .inner { max-width: 520px; margin: 0 auto; display: grid; grid-template
 
   <!-- PLAY -->
   <section class="view" id="v-play" data-view="play">
+   <div class="view" id="playMain">
     <details class="setup" id="setup">
       <summary><span>Game setup</span><span class="muted" id="setupSummary"></span></summary>
       <div class="settings">
@@ -157,9 +171,40 @@ nav.tabs .inner { max-width: 520px; margin: 0 auto; display: grid; grid-template
       <button class="btn toggle" id="tLibs" aria-pressed="true">Liberty warnings</button>
       <button class="btn toggle" id="tTerr" aria-pressed="false">Territory</button>
       <button class="btn toggle" id="tInspect" aria-pressed="false">Inspect group</button>
+      <button class="btn" id="pHistory">Past games</button>
     </div>
     <div class="result" id="pResult" hidden></div>
+   </div>
+   <div class="view" id="histView" hidden>
+    <div id="histList" class="view">
+      <div class="drillhead"><div><h2>Past games</h2><p class="muted" id="hSummary" style="margin-top:4px"></p></div><button class="btn" id="hBack">Back</button></div>
+      <div class="progressbox" id="hProgress" hidden></div>
+      <div class="concepts" id="hGames"></div>
+      <div class="row"><button class="btn" id="hExport">Export history</button><button class="btn" id="hImport">Import</button><input type="file" id="hFile" accept="application/json,.json" hidden></div>
+      <p class="muted" style="font-size:13px">History lives on this phone only. Export saves a file you can keep in Files or iCloud; Import adds games back from one.</p>
+    </div>
+    <div id="histReplay" class="view" hidden>
+      <div class="drillhead"><div><h2 id="rTitle"></h2><p class="muted" id="rSub" style="margin-top:4px"></p></div><button class="btn" id="rList">Games</button></div>
+      <div class="boardwrap"><canvas id="hBoard" aria-label="Replay board"></canvas></div>
+      <div class="meter" title="Your winning chances by the computer's estimate"><i id="rMeter"></i></div>
+      <div class="status"><span class="who" id="rMove"></span><span class="caps" id="rWin"></span></div>
+      <input type="range" id="rSlider" min="0" value="0" aria-label="Move">
+      <div class="btns">
+        <button class="btn" id="rFirst" aria-label="First move">|◀</button>
+        <button class="btn" id="rPrev" aria-label="Previous move">◀</button>
+        <button class="btn" id="rNext" aria-label="Next move">▶</button>
+        <button class="btn" id="rLast" aria-label="Last move">▶|</button>
+      </div>
+      <div class="coach" id="rCoach"><span class="tag">Replay</span><p></p></div>
+      <div class="btns" style="grid-template-columns: 1fr 1fr">
+        <button class="btn" id="rSwing">Biggest swing</button>
+        <button class="btn primary" id="rTry">Try from here</button>
+      </div>
+      <div class="row"><button class="btn" id="rDelete">Delete game</button></div>
+    </div>
+   </div>
   </section>
+
 
   <!-- DRILLS -->
   <section class="view" id="v-drills" data-view="drills" hidden>
@@ -372,7 +417,14 @@ class BoardView {
       c.fillStyle = top; c.beginPath(); c.arc(x, y - h * 0.5, R * 0.97, 0, 7); c.fill();
       c.globalAlpha = 1;
     };
-    for (let i = 0; i < n * n; i++) if (d.stones[i]) stone(i, d.stones[i], d.dead && d.dead[i] ? 0.4 : 1);
+    const insp = d.inspect ? new Set(d.inspect.stones) : null;
+    for (let i = 0; i < n * n; i++) if (d.stones[i]) stone(i, d.stones[i], d.dead && d.dead[i] ? 0.4 : insp && !insp.has(i) ? 0.3 : 1);
+    if (d.inspect) {
+      c.strokeStyle = css('--accent'); c.lineWidth = Math.max(2, cell * 0.1);
+      for (const i of d.inspect.stones) { const [x, y] = P(i); c.beginPath(); c.arc(x, y, R * 1.02, 0, 7); c.stroke(); }
+      c.strokeStyle = css('--ink'); c.lineWidth = Math.max(1.5, cell * 0.075);
+      for (const i of d.inspect.libs) { const [x, y] = P(i); c.beginPath(); c.arc(x, y, R * 0.36, 0, 7); c.stroke(); }
+    }
     if (d.ghost != null && d.ghost >= 0 && !d.stones[d.ghost]) stone(d.ghost, d.ghostColor || BLACK, 0.5);
     // drill target: small triangle on each stone of the group the drill is about
     if (d.target) for (const i of d.target) {
@@ -381,7 +433,7 @@ class BoardView {
       c.beginPath(); c.moveTo(x, y - r - R * 0.065); c.lineTo(x + r * 0.95, y + r * 0.6 - R * 0.065); c.lineTo(x - r * 0.95, y + r * 0.6 - R * 0.065); c.closePath(); c.stroke();
     }
     // liberty warnings
-    if (d.libs) {
+    if (d.libs && !d.inspect) {
       const seen = new Uint8Array(n * n), bd = d.board;
       for (let i = 0; i < n * n; i++) {
         if (!d.stones[i] || seen[i]) continue;
@@ -441,7 +493,8 @@ function playState() {
 function renderPlay() {
   const b = play.b, n = play.size;
   play.view.show({ n, stones: b.s, board: b, last: b.last, libs: play.showLibs && !play.over, own: play.showTerr && !play.over ? play.own : null,
-    ghost: play.ghost, ghostColor: play.color, marks: play.marks, dead: play.dead, terr: play.over ? play.terr : null });
+    ghost: play.ghost, ghostColor: play.color, marks: play.marks, dead: play.dead, terr: play.over ? play.terr : null,
+    inspect: play.inspect && play.inspected ? play.inspected : null });
   const who = $('#pWho');
   if (play.over) who.innerHTML = '<span>Game over</span>';
   else if (play.thinking) who.innerHTML = `<span class="dot ${play.toMove === BLACK ? 'b' : 'w'}"></span><span>Computer is thinking</span><span class="spin" aria-hidden="true"></span>`;
@@ -485,6 +538,7 @@ function newGame() {
   for (const p of hp) play.b.set(p, BLACK);
   play.komi = play.handi >= 1 ? 0.5 : 7.5;
   play.toMove = hp.length ? WHITE : BLACK;
+  startRecord(); play.setup = hp.slice();
   Object.assign(play, { passes: 0, hist: [], own: null, win: 0.5, thinking: false, over: false, ghost: -1, marks: null, dead: null, terr: null, moveNo: 0 });
   $('#pResult').hidden = true;
   const youBlack = play.color === BLACK;
@@ -496,7 +550,7 @@ function newGame() {
   renderPlay();
   if (play.toMove !== play.color) aiMove();
 }
-function pushHist() { play.hist.push({ s: play.b.clone(), toMove: play.toMove, passes: play.passes, own: play.own, win: play.win, moveNo: play.moveNo }); }
+function pushHist() { play.inspected = null; play.hist.push({ s: play.b.clone(), toMove: play.toMove, passes: play.passes, own: play.own, win: play.win, moveNo: play.moveNo }); }
 function chainSafety(ch, color) {
   if (!play.own) return null;
   const sign = color === BLACK ? 1 : -1; let t = 0;
@@ -528,7 +582,7 @@ function userPlay(p) {
     else if (!threatened && safeNeighbour != null) note = ['warn', 'Slow move', `That group already looked safe (about ${Math.round(safeNeighbour * 100)}%). Extra eye-making moves cost you a turn. Play elsewhere when your groups are settled.`];
   }
   pushHist();
-  b.play(p, me); play.passes = 0; play.moveNo++;
+  b.play(p, me); play.passes = 0; play.moveNo++; recMove(p, me);
   play.toMove = 3 - me;
   if (note) setCoach($('#pCoach'), ...note);
   else if (b.lastCap) setCoach($('#pCoach'), 'good', 'Capture', `You captured ${b.lastCap} stone${b.lastCap > 1 ? 's' : ''}.`);
@@ -540,9 +594,10 @@ function inspectAt(p) {
   if (!b.s[p]) { setCoach($('#pCoach'), '', 'Inspect', 'Tap a stone to see its group. Tap Inspect group again to go back to playing.'); return; }
   const col = b.s[p], ch = b.chain(p), sf = chainSafety(ch, col);
   const st = sf == null ? 'Play a few moves first so the computer can judge it.' : sf > 0.8 ? 'Looks safe. You can leave it alone.' : sf > 0.45 ? 'Unsettled. It needs care soon, but not necessarily now.' : 'In danger. Save it, use it as a sacrifice, or let it go and take something bigger.';
+  const L = ch.libs.length, other = nameOf(3 - col);
   setCoach($('#pCoach'), sf == null ? '' : sf > 0.8 ? 'good' : sf > 0.45 ? 'warn' : 'bad', 'Inspect',
-    `${nameOf(col)} group: ${ch.stones.length} stone${ch.stones.length > 1 ? 's' : ''}, ${ch.libs.length} liberties${sf == null ? '' : ', about ' + Math.round(sf * 100) + '% safe'}. ${st}`);
-  play.marks = null; play.view.show({ ...play.view.data, marks: ch.libs.slice(0, 40).map(l => ({ p: l, label: '' })) });
+    `${nameOf(col)} group (outlined): ${ch.stones.length} stone${ch.stones.length > 1 ? 's' : ''}${sf == null ? '' : ', about ' + Math.round(sf * 100) + '% safe'}. The ${L} hollow ring${L > 1 ? 's are its liberties' : ' is its only liberty'}: empty points touching it. ${other} must fill ${L > 1 ? 'all ' + L : 'it'} to capture the group. ${st}`);
+  play.marks = null; play.inspected = { stones: ch.stones, libs: ch.libs }; renderPlay();
 }
 async function aiMove(keepNote) {
   const tok = play.token, lv = LEVELS[play.level];
@@ -556,13 +611,13 @@ async function aiMove(keepNote) {
   pushHist();
   if (r.move < 0 || !b.isLegal(r.move, ai)) {
     b.play(-1, ai); play.passes++;
-    play.toMove = play.color; play.own = r.ownership; play.win = r.win;
+    play.toMove = play.color; play.own = r.ownership; play.win = r.win; recMove(-1, ai);
     if (play.passes >= 2) { endGame(); return; }
     setCoach($('#pCoach'), '', 'Pass', 'The computer passed. If nothing is left to fight over, pass too to count the score.');
     renderPlay(); return;
   }
   b.play(r.move, ai); play.passes = 0; play.moveNo++;
-  play.toMove = play.color; play.own = r.ownership; play.win = r.win;
+  play.toMove = play.color; play.own = r.ownership; play.win = r.win; recMove(r.move, ai);
   if (!keepNote) coachAfterAI(r.move);
   renderPlay();
 }
@@ -609,7 +664,8 @@ function showScore() {
   res.innerHTML = `<span class="label">Final count (area scoring)</span><span class="big">${youWin ? 'You win' : 'Computer wins'} by ${Math.abs(diff)}</span>
     <span class="caps">Black ${black} · White ${t.white} + ${play.komi} komi = ${white}</span>
     <p class="muted">Faded stones are counted as dead. Tap a group to change that if the estimate is wrong.${youWin && play.handi > 0 ? ' Won comfortably? Try one less handicap stone.' : ''}</p>`;
-  setCoach($('#pCoach'), youWin ? 'good' : '', 'Result', youWin ? 'Nice game. Win three in a row, then drop a handicap stone.' : 'Turn on Territory next game: it shows where the computer thinks the points are going while you play.');
+  saveCurrent(youWin ? 'win' : 'loss', Math.abs(diff));
+  setCoach($('#pCoach'), youWin ? 'good' : '', 'Result', (youWin ? 'Nice game.' + streakNote() : 'Turn on Territory next game: it shows where the computer thinks the points are going while you play.') + ' The game is saved in Past games.');
   renderPlay();
 }
 function toggleDead(p) {
@@ -620,7 +676,7 @@ function toggleDead(p) {
 }
 $('#pPass').onclick = () => {
   if (play.thinking || play.over || play.toMove !== play.color) return;
-  pushHist(); play.b.play(-1, play.color); play.passes++; play.toMove = 3 - play.color; play.ghost = -1;
+  pushHist(); play.b.play(-1, play.color); play.passes++; play.toMove = 3 - play.color; play.ghost = -1; recMove(-1, play.color);
   if (play.passes >= 2) { endGame(); return; }
   setCoach($('#pCoach'), '', 'Pass', 'You passed. Passing is right only when every border is closed and no group is in danger.');
   renderPlay(); aiMove(true);
@@ -632,6 +688,7 @@ $('#pUndo').onclick = () => {
   do { h = play.hist.pop(); } while (play.hist.length && h.toMove !== play.color);
   if (h.toMove !== play.color) { newGame(); return; }
   play.b = h.s; play.toMove = h.toMove; play.passes = h.passes; play.own = h.own; play.win = h.win; play.moveNo = h.moveNo;
+  play.moves.length = play.hist.length;
   play.over = false; play.dead = null; play.terr = null; play.ghost = -1; play.marks = null; $('#pResult').hidden = true;
   setCoach($('#pCoach'), '', 'Undo', 'Took back your last move. Try a different idea.');
   renderPlay();
@@ -651,8 +708,204 @@ $('#pHint').onclick = async () => {
 $('#pNew').onclick = () => newGame();
 $('#tLibs').onclick = () => { play.showLibs = !play.showLibs; store.set('libs', play.showLibs); renderPlay(); };
 $('#tTerr').onclick = () => { play.showTerr = !play.showTerr; renderPlay(); if (play.showTerr && !play.own) setCoach($('#pCoach'), '', 'Territory', 'The map appears after the computer\'s next move.'); };
-$('#tInspect').onclick = () => { play.inspect = !play.inspect; play.marks = null; renderPlay(); setCoach($('#pCoach'), '', 'Inspect', play.inspect ? 'Tap any stone to see how safe its group is.' : 'Back to playing.'); };
+$('#tInspect').onclick = () => { play.inspect = !play.inspect; play.marks = null; play.inspected = null; renderPlay(); setCoach($('#pCoach'), '', 'Inspect', play.inspect ? 'Tap any stone. Its group gets outlined and its liberties (the empty points it breathes through) show as hollow rings.' : 'Back to playing.'); };
 play.view.onTap = userPlay;
+
+/* ================= GAME HISTORY ================= */
+// record: {id, date, size, level, handi, color, komi, setup:[p], moves:[[p, yourWin%|null]], result:'win'|'loss'|'open', margin, from}
+const games = { list: store.get('games', []) };
+const MAX_GAMES = 400;
+function saveGames() { if (games.list.length > MAX_GAMES) games.list.length = MAX_GAMES; store.set('games', games.list); }
+function recMove(p, c) {
+  play.moves.push([p, c !== play.color ? Math.round((1 - play.win) * 100) : null]);
+  if (c !== play.color && play.moves.length >= 6) saveCurrent();
+}
+function saveCurrent(result, margin) {
+  if (!play.gameId) return;
+  let g = games.list.find(x => x.id === play.gameId);
+  if (!g) {
+    g = { id: play.gameId, date: Date.now(), size: play.size, level: play.level, handi: play.handi, color: play.color, komi: play.komi, setup: play.setup.slice(), from: play.from || null };
+    games.list.unshift(g);
+  }
+  g.moves = play.moves.map(m => m.slice());
+  if (result) { g.result = result; g.margin = margin; } else if (!g.result || g.result === 'open' || g.moves.length !== g.endLen) { g.result = 'open'; g.margin = null; }
+  if (result) g.endLen = g.moves.length;
+  saveGames();
+}
+function startRecord(from) {
+  // drop a barely-started game that never got going
+  const old = games.list.find(x => x.id === play.gameId);
+  if (old && old.result === 'open' && old.moves.length < 6) { games.list = games.list.filter(x => x !== old); saveGames(); }
+  play.gameId = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  play.moves = []; play.from = from || null;
+}
+const levelName = (l) => LEVELS[l] ? LEVELS[l].name : '?';
+const handiName = (h) => h > 1 ? `${h} stones` : h === 1 ? '1 stone' : 'even';
+const setupName = (g) => `${g.size}×${g.size} · ${levelName(g.level)} · ${handiName(g.handi)}`;
+const youName = (g) => g.color === BLACK ? 'you Black' : 'you White';
+function resultName(g) { return g.result === 'win' ? `Win by ${g.margin}` : g.result === 'loss' ? `Loss by ${g.margin}` : 'Unfinished'; }
+function replayBoard(g, upto) { // board after `upto` moves
+  const b = new E.Board(g.size);
+  for (const p of g.setup) b.set(p, BLACK);
+  let c = g.setup.length ? WHITE : BLACK;
+  for (let i = 0; i < upto && i < g.moves.length; i++) { b.play(g.moves[i][0], c); c = 3 - c; }
+  return { b, toMove: c };
+}
+function streaks() { // per setup: games, wins, current win streak (newest first)
+  const m = new Map();
+  for (const g of games.list) {
+    if (g.result !== 'win' && g.result !== 'loss') continue;
+    const k = `${g.size}|${g.level}|${g.handi}`;
+    let r = m.get(k); if (!r) { r = { g, games: 0, wins: 0, streak: 0, open: true }; m.set(k, r); }
+    r.games++; if (g.result === 'win') r.wins++;
+    if (r.open) { if (g.result === 'win') r.streak++; else r.open = false; }
+  }
+  return [...m.values()];
+}
+function nextStep(g) {
+  if (g.handi > 1) return `drop to ${handiName(g.handi - 1)}`;
+  if (g.handi === 1) return 'try an even game';
+  if (g.level < LEVELS.length - 1) return `try ${levelName(g.level + 1)}`;
+  return null;
+}
+function streakNote() { // shown after a win
+  const g = games.list[0]; if (!g || g.result !== 'win') return '';
+  const r = streaks().find(r => r.g.size === g.size && r.g.level === g.level && r.g.handi === g.handi);
+  if (!r) return '';
+  const step = nextStep(g);
+  if (r.streak >= 3 && step) return ` That's ${r.streak} wins in a row at this setting: ${step}.`;
+  return ` ${r.streak} win${r.streak > 1 ? 's' : ''} in a row at this setting. Three in a row means it's time for a harder setting.`;
+}
+
+/* ---------- history views ---------- */
+const hist = { view: new BoardView($('#hBoard'), { interactive: false }), g: null, i: 0, swing: -1 };
+function showHistory() {
+  $('#playMain').hidden = true; $('#histView').hidden = false; $('#histList').hidden = false; $('#histReplay').hidden = true;
+  renderHistList(); window.scrollTo({ top: 0 });
+}
+$('#pHistory').onclick = showHistory;
+$('#hBack').onclick = () => { $('#histView').hidden = true; $('#playMain').hidden = false; requestAnimationFrame(() => play.view.draw()); };
+function renderHistList() {
+  const done = games.list.filter(g => g.result !== 'open');
+  const wins = done.filter(g => g.result === 'win').length;
+  $('#hSummary').textContent = games.list.length ? `${games.list.length} game${games.list.length > 1 ? 's' : ''} saved · ${wins} won, ${done.length - wins} lost${games.list.length > done.length ? ', ' + (games.list.length - done.length) + ' unfinished' : ''}` : 'No games yet. Finished games save here automatically, and so does any game you leave after a few moves.';
+  // progress by setting
+  const P = $('#hProgress'); P.innerHTML = '';
+  const rs = streaks().sort((a, b) => b.g.date - a.g.date).slice(0, 6);
+  P.hidden = !rs.length;
+  if (rs.length) {
+    P.innerHTML = '<span class="label">Your record by setting</span>' + rs.map(r => {
+      const step = nextStep(r.g), ready = r.streak >= 3 && step;
+      return `<div class="prow${ready ? ' ready' : ''}"><span><b>${setupName(r.g)}</b><br><span class="muted">${r.wins} of ${r.games} won · ${r.streak ? r.streak + ' in a row now' : 'lost the last one'}</span></span><span class="pnote">${ready ? 'Ready: ' + step : `${Math.max(0, 3 - r.streak)} more win${3 - r.streak === 1 ? '' : 's'} to move up`}</span></div>`;
+    }).join('');
+  }
+  const L = $('#hGames'); L.innerHTML = '';
+  for (const g of games.list) {
+    const card = document.createElement('button'); card.className = 'gcard ' + g.result;
+    const d = new Date(g.date);
+    card.innerHTML = `<canvas></canvas><span class="body"><span class="t">${resultName(g)}</span><span class="s">${setupName(g)} · ${youName(g)}</span><span class="s">${g.moves.length} moves · ${d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}, ${d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}${g.from ? ' · replayed' : ''}</span></span>`;
+    card.onclick = () => openReplay(g);
+    L.appendChild(card);
+    const { b } = replayBoard(g, g.moves.length);
+    requestAnimationFrame(() => new BoardView(card.querySelector('canvas'), { interactive: false, coords: false }).show({ n: g.size, stones: b.s }));
+  }
+}
+function biggestSwing(g) { // your move after which your chances fell the most (judged at the computer's reply)
+  let best = -1, drop = 8, prev = null;
+  for (let i = 0; i < g.moves.length; i++) {
+    const w = g.moves[i][1]; if (w == null) continue;
+    if (prev != null && prev - w > drop && i >= 1) { drop = prev - w; best = i - 1; }
+    prev = w;
+  }
+  return best < 0 ? null : { i: best, drop: Math.round(drop) };
+}
+function openReplay(g) {
+  hist.g = g; hist.i = g.moves.length; hist.swing = biggestSwing(g);
+  $('#histList').hidden = true; $('#histReplay').hidden = false;
+  $('#rTitle').textContent = resultName(g);
+  $('#rSub').textContent = `${setupName(g)} · ${youName(g)} · komi ${g.komi}`;
+  $('#rSlider').max = g.moves.length; $('#rSwing').disabled = !hist.swing;
+  renderReplay(); window.scrollTo({ top: 0 });
+}
+function winAt(g, i) { for (let j = Math.min(i, g.moves.length) - 1; j >= 0; j--) if (g.moves[j][1] != null) return g.moves[j][1]; return 50; }
+function renderReplay() {
+  const g = hist.g, i = hist.i, { b, toMove } = replayBoard(g, i);
+  const last = i > 0 ? g.moves[i - 1][0] : -1;
+  hist.view.show({ n: g.size, stones: b.s, board: b, last });
+  $('#rSlider').value = i;
+  $('#rMeter').style.width = winAt(g, i) + '%';
+  const mover = 3 - toMove, who = mover === g.color ? 'You' : 'Computer';
+  $('#rMove').textContent = i === 0 ? `Start · ${g.moves.length} moves` : `Move ${i} of ${g.moves.length} · ${who} (${nameOf(mover)}) ${last < 0 ? 'passed' : 'at ' + coord(last, g.size)}`;
+  $('#rWin').textContent = `Your chances: ${winAt(g, i)}%`;
+  const sw = hist.swing;
+  if (sw && i === sw.i + 1) setCoach($('#rCoach'), 'warn', 'Swing', `After this move your chances fell about ${sw.drop} points by the computer's next estimate. Try from here puts you back just before it, so you can look for a bigger or more urgent move.`)
+  else setCoach($('#rCoach'), '', 'Replay', i === g.moves.length && g.result === 'open' ? 'This game was left unfinished. Try from here picks it back up.' : 'Step through the game. Try from here starts a new game from this exact position.');
+  $('#rPrev').disabled = $('#rFirst').disabled = i === 0;
+  $('#rNext').disabled = $('#rLast').disabled = i === g.moves.length;
+}
+$('#rFirst').onclick = () => { hist.i = 0; renderReplay(); };
+$('#rPrev').onclick = () => { hist.i = Math.max(0, hist.i - 1); renderReplay(); };
+$('#rNext').onclick = () => { hist.i = Math.min(hist.g.moves.length, hist.i + 1); renderReplay(); };
+$('#rLast').onclick = () => { hist.i = hist.g.moves.length; renderReplay(); };
+$('#rSlider').oninput = (e) => { hist.i = +e.target.value; renderReplay(); };
+$('#rSwing').onclick = () => { if (hist.swing) { hist.i = hist.swing.i + 1; renderReplay(); } };
+$('#rList').onclick = () => { $('#histReplay').hidden = true; $('#histList').hidden = false; renderHistList(); };
+$('#rDelete').onclick = () => {
+  const g = hist.g; if (!confirm('Delete this game from your history? This cannot be undone.')) return;
+  games.list = games.list.filter(x => x !== g); saveGames(); $('#rList').onclick();
+};
+$('#rTry').onclick = () => {
+  const g = hist.g, upto = hist.swing && hist.i === hist.swing.i + 1 ? hist.swing.i : hist.i; // at the swing, start just before your move
+  // load the game's settings, then rebuild the position move by move so Undo still works
+  Object.assign(play, { size: g.size, level: g.level, handi: g.handi, color: g.color });
+  syncSetupUI();
+  play.token++; if (play.thinking) makeWorker();
+  startRecord(g.id);
+  play.b = new E.Board(g.size); for (const p of g.setup) play.b.set(p, BLACK);
+  play.setup = g.setup.slice(); play.komi = g.komi;
+  Object.assign(play, { passes: 0, hist: [], own: null, win: 0.5, thinking: false, over: false, ghost: -1, marks: null, dead: null, terr: null, moveNo: 0 });
+  let c = g.setup.length ? WHITE : BLACK;
+  for (let i = 0; i < upto; i++) {
+    const [p, w] = g.moves[i];
+    play.toMove = c; pushHist();
+    play.b.play(p, c); play.passes = p < 0 ? play.passes + 1 : 0; if (p >= 0) play.moveNo++;
+    play.moves.push([p, w]); if (w != null) play.win = 1 - w / 100;
+    c = 3 - c;
+  }
+  play.toMove = c; if (play.passes >= 2) play.passes = 0;
+  $('#pResult').hidden = true;
+  $('#histView').hidden = true; $('#playMain').hidden = false;
+  setCoach($('#pCoach'), '', 'Replay', `Picked up at move ${upto}. ${c === play.color ? 'Your move.' : 'The computer moves first.'} This is saved as a new game.`);
+  renderPlay(); requestAnimationFrame(() => play.view.draw());
+  if (play.toMove !== play.color) aiMove(true);
+};
+
+/* ---------- export / import ---------- */
+$('#hExport').onclick = async () => {
+  const data = JSON.stringify({ app: 'go-dojo', version: 1, exported: new Date().toISOString(), games: games.list, drillsSolved: [...drill.done] });
+  const name = `go-dojo-history-${new Date().toISOString().slice(0, 10)}.json`;
+  const file = new File([data], name, { type: 'application/json' });
+  try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Go Dojo history' }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+};
+$('#hImport').onclick = () => $('#hFile').click();
+$('#hFile').onchange = async (e) => {
+  const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
+  let d; try { d = JSON.parse(await f.text()); } catch (err) { alert('That file is not a Go Dojo history file.'); return; }
+  if (!d || d.app !== 'go-dojo' || !Array.isArray(d.games)) { alert('That file is not a Go Dojo history file.'); return; }
+  const have = new Set(games.list.map(g => g.id)); let added = 0;
+  for (const g of d.games) if (g && g.id && Array.isArray(g.moves) && !have.has(g.id)) { games.list.push(g); added++; }
+  games.list.sort((a, b) => b.date - a.date); saveGames();
+  if (Array.isArray(d.drillsSolved)) { for (const id of d.drillsSolved) drill.done.add(id); store.set('done', [...drill.done]); }
+  renderHistList();
+  alert(`Imported ${added} game${added === 1 ? '' : 's'}${Array.isArray(d.drillsSolved) ? ' and your drill progress' : ''}.`);
+};
+function syncSetupUI() {
+  for (const [id, v] of [['#optSize', play.size], ['#optColor', play.color]]) $(id).querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v == v));
+  $('#optLevel').value = play.level; fillHandi();
+  store.set('size', play.size); store.set('level', play.level); store.set('handi', play.handi); store.set('color', play.color);
+}
 
 /* ================= DRILLS ================= */
 const drill = { view: new BoardView($('#dBoard')), i: -1, P: null, b: null, ok: 0, state: 'play', busy: false, marks: null, done: new Set(store.get('done', [])), showLesson: false };
