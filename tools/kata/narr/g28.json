@@ -1,0 +1,210 @@
+{
+  "id": "g28",
+  "title": "The wall down the middle",
+  "summary": "Build one long connected wall between White's two groups, keep it connected whenever White pokes at it, and the whole right side becomes yours.",
+  "tags": [
+    "wall",
+    "splitting",
+    "liberties",
+    "territory"
+  ],
+  "clarity": 3,
+  "plan": [
+    [
+      1,
+      "Opening: stake the top center and the right side, then the bottom-right corner."
+    ],
+    [
+      7,
+      "Fight: White attached at D7, so I hane and cut to build a wall along row 6 that splits White's top-left from its center stones."
+    ],
+    [
+      15,
+      "Splitting: keep the row-6 wall connected and capture the White stones that wander onto the right side (G4, E3, G6)."
+    ],
+    [
+      39,
+      "Endgame: probe White's corners, close the bottom and top edges, and connect my wall every time White ataris it."
+    ]
+  ],
+  "notes": {
+    "1": "I open at E7, high on the top side. The center E5 is a bit better, but E7 still claims the top and leaves the right open for me.",
+    "2": "White takes the center-left at D5.",
+    "3": "F6 claims the right half of the board. If I leave it, White plays F6 and my E7 is squeezed against the top edge.",
+    "4": "White goes low at E3, aiming at the bottom.",
+    "5": "G3 grabs the bottom-right corner before White's E3 can spread there. Now the whole right side leans my way.",
+    "6": "White attaches at D7, right under my E7.",
+    "7": "D8 hanes on top of D7, cutting it off from the top edge. D7 now has only two liberties.",
+    "8": "White cuts at E8, between D8 and E7. A mistake of about 4 points; C7 was calmer. Now my D8 and E7 each have two liberties, but so does E8.",
+    "9": "D6 puts D7 in atari and starts a wall along row 6. If I don't, White plays E6 and splits my stones in two, a loss of about 19 points.",
+    "10": "White runs out of atari with C7.",
+    "11": "C6 blocks under C7 so White's top stones can't reach its D5 stone below. My row-6 wall now separates White's two groups, and C7-D7 is down to two liberties.",
+    "12": "White leans on my G3 corner stone with G4.",
+    "13": "F3 makes my corner stone solid and presses on White's E3. My bottom-right is now two stones with four liberties instead of a lonely one.",
+    "14": "White ataris my D8 stone with C8. A mistake of about 2 points.",
+    "15": "D8 can go; it's one stone on White's side. F4 is bigger: it takes G4 down to two liberties and stops White from pushing up at E5 into my wall.",
+    "16": "White plays B4 on the lower left. A mistake of about 2 points; F8 was more urgent.",
+    "17": "F8 ataris White's E8 cutting stone and takes the top-right for me. If White got F8 first, it would walk into my top-right.",
+    "18": "White captures my D8 stone with D9.",
+    "19": "B6 extends my wall to the left so White's top-left stones stay cut off from its left side. The wall is now B6 through D6, facing White on both sides.",
+    "20": "White pushes up at E5, right under my wall.",
+    "21": "E6 connects my wall. Leaving the gap would let White play F5 and cut through, a swing of about 28 points.",
+    "22": "White pushes again at F5.",
+    "23": "G5 blocks the push and ataris White's G4 stone. If White got G6 first, it would cut my wall from my right side.",
+    "24": "White ataris my G5 stone with G6.",
+    "25": "H5 extends G5 out of atari and makes the G6 stone the weak one. This was essential: if White plays H5, my right side falls apart, about 42 points.",
+    "26": "White extends its top-left group with B7.",
+    "27": "D3 squeezes White's E3 stone down to two liberties and closes the bottom. It's lost from the rest of White's stones.",
+    "28": "White pushes at C5, against my wall. A mistake of about 3 points.",
+    "29": "B5 blocks the end of my wall and stands between White's B4 and C5. My wall keeps its liberties, and White's left stones stay short of room.",
+    "30": "White ataris my G5-H5 pair from above with H6.",
+    "31": "H4 captures White's G4 stone, and my G5-H5 pair is connected to my bottom-right. White's G6-H6 stones are now stranded inside my area.",
+    "32": "White plays C3, putting my D3 stone down to two liberties.",
+    "33": "E4 puts White's E3 in atari and connects my D3 toward my F4 group. Skipping it would cost about 34 points.",
+    "34": "White ataris my D3 stone with D2.",
+    "35": "E2 captures E3, which also gives my D3 stone its liberties back. The bottom center is mine.",
+    "36": "White connects at C4.",
+    "37": "G7 seals the top right and leaves G6-H6 with two liberties and no way out. If White got G8 first, those stones would break out into my area, a swing of about 37 points.",
+    "38": "White fills in at B2.",
+    "39": "B9 is a probe inside White's top-left corner. It will probably die, but White has to spend a move inside its own area to deal with it.",
+    "40": "White answers at B8.",
+    "41": "D1 ataris D2 from below and takes the first-line point, so my bottom edge pushes into White's side.",
+    "42": "White connects at C2.",
+    "43": "F9 extends my F8 to the top edge and blocks White from sliding right along row 9.",
+    "44": "White pushes at E9, against my F9.",
+    "45": "C1 crawls one more step along the first line, shrinking White's bottom-left.",
+    "46": "White ataris my C1-D1 pair with B1.",
+    "47": "E1 connects them to my E2. Losing C1-D1 would let White into the bottom center.",
+    "48": "White ataris B9 with A9. A mistake of about 6 points; protecting at D4 was bigger.",
+    "49": "A3 drops into White's bottom-left corner. White's big left group has few liberties and not much eye space, so White has to answer or risk the whole group.",
+    "50": "White blocks at A4.",
+    "51": "A7 hanes along the left edge, taking a liberty from White's top-left group. If White ignores it, A2 next starts to threaten the bottom-left group too.",
+    "52": "White ataris my A7 stone with A8.",
+    "53": "A6 connects A7 to my wall. The wall is down to two liberties, but White's top-left group also has only two, and I have the F7 connection in reserve.",
+    "54": "White ataris my A3 stone with A2.",
+    "55": "A3 is not worth saving. D4 links my D3 to E4 and takes a liberty from White's big left group, closing the last gap in the bottom.",
+    "56": "White plays A5, and my long wall is in atari.",
+    "57": "F7 connects my wall to G7 and F8, giving it plenty of liberties. If I don't, White captures the whole wall at F7, a swing of about 47 points.",
+    "58": "White captures my B9 stone with C9.",
+    "59": "J6 ataris White's dead G6-H6 stones, the last useful move.",
+    "60": "White passes.",
+    "61": "Nothing is left worth a point, so I pass. Black wins by 14.5: the row-6 wall split White's two groups, and every White stone that came onto the right side was captured."
+  },
+  "focus": {
+    "7": [
+      "D7"
+    ],
+    "9": [
+      "D7"
+    ],
+    "11": [
+      "C7",
+      "D7"
+    ],
+    "13": [
+      "G3",
+      "E3"
+    ],
+    "15": [
+      "G4"
+    ],
+    "17": [
+      "E8"
+    ],
+    "19": [
+      "B6",
+      "C6",
+      "D6"
+    ],
+    "21": [
+      "E6",
+      "E7",
+      "D6"
+    ],
+    "23": [
+      "G4"
+    ],
+    "25": [
+      "G5",
+      "G6"
+    ],
+    "27": [
+      "E3"
+    ],
+    "29": [
+      "B4",
+      "C5"
+    ],
+    "31": [
+      "G4",
+      "G6",
+      "H6"
+    ],
+    "33": [
+      "E3",
+      "D3"
+    ],
+    "35": [
+      "E3",
+      "D3"
+    ],
+    "37": [
+      "G6",
+      "H6"
+    ],
+    "47": [
+      "C1",
+      "D1"
+    ],
+    "53": [
+      "A7",
+      "A6",
+      "B6",
+      "C6",
+      "D6",
+      "E6",
+      "F6",
+      "B5"
+    ],
+    "57": [
+      "A6",
+      "B6",
+      "C6",
+      "D6",
+      "E6",
+      "F6",
+      "E7"
+    ],
+    "59": [
+      "G6",
+      "H6"
+    ]
+  },
+  "aim": {
+    "1": "C7-G9",
+    "3": "F4-H7",
+    "5": "F1-J4",
+    "7": "C8-E9",
+    "9": "C5-E7",
+    "11": "B5-D7",
+    "13": "E2-G4",
+    "15": "E4-G5",
+    "17": "F7-H9",
+    "19": "A5-C7",
+    "21": "D5-F7",
+    "23": "F4-H6",
+    "25": "G4-J6",
+    "27": "C1-E3",
+    "29": "A4-C6",
+    "31": "G3-J5",
+    "33": "D3-E4",
+    "35": "D1-F3",
+    "37": "F7-J9",
+    "39": "A8-C9",
+    "41": "C1-E2",
+    "43": "E8-G9",
+    "49": "A1-B4",
+    "51": "A6-A8",
+    "55": "C3-E4"
+  }
+}

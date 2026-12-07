@@ -1,0 +1,266 @@
+{
+  "id": "g06",
+  "title": "Too many weak groups",
+  "summary": "Cutting White apart only works if your own stones can live: here my right side split into several eyeless groups, and White won the capturing race against them by one move.",
+  "tags": [
+    "cutting",
+    "weak groups",
+    "capturing race",
+    "ko",
+    "loss"
+  ],
+  "clarity": 2,
+  "plan": [
+    [
+      1,
+      "Opening: stake the right side with G5, then reach up to F7, a fast but thin start."
+    ],
+    [
+      11,
+      "Cutting fight: push between White's center stones and cut them apart, while trying to keep my own right-side stones linked."
+    ],
+    [
+      21,
+      "Left and top: White's center group is short of liberties, so I take the left side and the top-left corner while it's busy."
+    ],
+    [
+      35,
+      "Save the right: my top-right stones have no eyes, so I fight for space there and attack White's bottom stones to win a capturing race."
+    ],
+    [
+      53,
+      "Ko and race: a ko in the bottom-right corner and the race on the right come down to one move, and White gets there first."
+    ]
+  ],
+  "notes": {
+    "1": "G5 takes the right side a little off the center. It's a fine start, just slightly less flexible than E5.",
+    "2": "White takes the upper center at E6.",
+    "3": "F7 reaches up toward the top right next to White's E6. It's thin: the stone has little support, and the engine preferred the open bottom at D4 or E4, about a point better.",
+    "4": "White pushes in at F6, between my F7 and G5. A small mistake; E7 was better.",
+    "5": "G6 links G5 to F7 diagonally. If White got G6 first, my two stones would be cut apart and both would be weak, a swing of almost 20 points.",
+    "6": "White takes the bottom at F4.",
+    "7": "E7 stands at the head of White's E6-F6, down to three liberties. It also gives my F7 a partner so White's G7 can't cut it off cheaply.",
+    "8": "White takes the left side at C6.",
+    "9": "D3 claims the bottom left. White's F4 is now a lone stone between my D3 and G5.",
+    "10": "White adds G4, and my G5-G6 drops to four liberties.",
+    "11": "F5 pushes between White's F4-G4 and E6-F6 and cuts them apart. E6-F6 drops to two liberties. The risk is that my own stones are also spread thin.",
+    "12": "White extends to E5, and my F5 stones drop to three liberties.",
+    "13": "E4 blocks the E5 group from reaching the bottom. White's center stones are down to two liberties, and F4-G4 to three.",
+    "14": "White cuts at G7. My E7-F7 and my F5-G5-G6 are now separate, each short of liberties.",
+    "15": "H4 takes F4-G4 to two liberties. More important, it stops White's H5, which would wrap around my F5-G5-G6 and capture them, a swing of over 30 points.",
+    "16": "White ataris my H4 with H3.",
+    "17": "H7 puts G7 in atari and keeps White from playing H6, which would trap my G6 stones.",
+    "18": "White plays H5, putting both my G-stones and H4 in atari. A mistake of about 2 points; G8 was better.",
+    "19": "H6 saves my F5-G5-G6 by linking them to H7, and puts H5 in atari. Losing them here would cost over 40 points.",
+    "20": "White captures my H4 with J4.",
+    "21": "The right is quiet for a moment, so I take the left. C5 presses White's C6 and claims the left side; if White got B4, the whole left would be White's.",
+    "22": "White plays D7, and my E7-F7 drops to two liberties.",
+    "23": "D5 puts White's E6-F6-E5 in atari. White has to connect, and I get a solid stone in the middle.",
+    "24": "White connects at D6, making a six-stone group with three liberties.",
+    "25": "B6 blocks the left edge and takes White's big group down to two liberties. Now that group has no room on the left.",
+    "26": "White ataris my E7-F7 with E8.",
+    "27": "G8 captures G7. My E7-F7 are lost, but G8 gives my top-right stones some room.",
+    "28": "White plays E3, putting my E4 in atari.",
+    "29": "D4 connects E4 to my bottom-left group. If White got D4, it would cut my bottom stones apart, a swing of almost 40 points.",
+    "30": "White plays F8, putting my E7-F7 in atari and my G8 down to three liberties.",
+    "31": "B7 takes the top-left corner before White does. E7-F7 were already lost, so this is the biggest point left. For the moment I'm a couple of points ahead.",
+    "32": "White plays C8, a strong move that reaches into my top-left corner.",
+    "33": "B8 blocks the corner. But now the engine sees the real problem: my G8 stone and my H7 group on the right have no eyes, and White can attack them.",
+    "34": "White plays F9, closing off the top.",
+    "35": "J8 tries to make eye space in the top-right corner for my G8 and H7 stones. Without it, White's next moves could take the whole corner.",
+    "36": "White plays D9 on the top edge.",
+    "37": "E2 puts White's E3 in atari. If White's bottom stones get weak, my right side has a better chance in any race.",
+    "38": "White invades my top-right corner at H9, taking away eye space.",
+    "39": "G9 hits back: White's F9-E8-F8 and H9 each drop to two liberties. My G9-G8 also has only two, so it's a close race.",
+    "40": "White plays J6, a strong move under my H7 group, which drops to three liberties.",
+    "41": "My right group can't make two eyes, so it has to win a race. G2 attacks White's bottom stones from below so they're short of liberties too.",
+    "42": "White ataris back with F2, putting my E2 down to two liberties and my G2 to three.",
+    "43": "F1 puts White's F2 in atari. I'm now well behind, and every move has to keep White's bottom group under pressure.",
+    "44": "White connects with G3, and my G2 drops to two liberties.",
+    "45": "H2 gives G2 a partner and takes White's bottom group to three liberties.",
+    "46": "White connects F2 with F3. Its bottom group has seven stones and two liberties.",
+    "47": "D2 connects my E2 to the bottom-left group so it can't be captured. If White got D2, my bottom stones would be split.",
+    "48": "White plays J2, and my G2-H2 drops to two liberties.",
+    "49": "G1 links G2-H2 to F1 so the bottom stones fight as one group.",
+    "50": "White throws in at H8 and ataris my G9-G8. A small mistake; J5 was better.",
+    "51": "J9 captures the two White stones at H9 and H8.",
+    "52": "White plays J5, connecting its right-side stones.",
+    "53": "J1 puts White's J2 in atari, trying to win the corner.",
+    "54": "White captures J1 with H1 and puts my bottom-right stones in atari. This starts a ko: H1 and J1 can capture each other, but not twice in a row.",
+    "55": "E1 connects my bottom-right stones to my big bottom group, so they're safe.",
+    "56": "White throws in at H8 again, taking liberties from all my top-right stones.",
+    "57": "H9 captures H8. My top-right stones are one group now, but it still has no eyes.",
+    "58": "White connects at J7, and my top-right and H7 groups each drop to two liberties.",
+    "59": "I retake the ko by capturing H1 with J1. White's J2 is in atari.",
+    "60": "White captures E7-F7 with G7 and puts both my right-side groups in atari. It's a ko threat I have to answer.",
+    "61": "F7 captures G7 and gives my right-side groups their liberties back.",
+    "62": "White retakes the ko at H1.",
+    "63": "I can't retake right away, so B9 secures the top-left edge.",
+    "64": "White plays E7, putting my F7 in atari.",
+    "65": "I retake the ko at J1, putting J2 in atari again.",
+    "66": "White captures F7 with G7, and both my right-side groups are in atari again.",
+    "67": "J3 captures J2 and puts two White groups in atari. But it's White's move, and my right-side groups are also in atari, so White captures first.",
+    "68": "White captures ten stones with H8. The race on the right is over.",
+    "69": "J2 secures the bottom-right corner, the one part of that fight I keep.",
+    "70": "White plays C9 on the top edge.",
+    "71": "C7 closes the last gap in my top-left.",
+    "72": "White passes.",
+    "73": "Nothing is left worth a point, so I pass. White wins by 8.5: my cuts in the middle left me with several groups and no eyes, and the big right-side group lost its capturing race by one move."
+  },
+  "focus": {
+    "5": [
+      "F7",
+      "G5"
+    ],
+    "7": [
+      "E6",
+      "F6"
+    ],
+    "11": [
+      "E6",
+      "F6",
+      "F4",
+      "G4"
+    ],
+    "13": [
+      "E6",
+      "F6",
+      "E5"
+    ],
+    "15": [
+      "F5",
+      "G5",
+      "G6"
+    ],
+    "17": [
+      "G7"
+    ],
+    "19": [
+      "F5",
+      "G5",
+      "G6",
+      "H5"
+    ],
+    "23": [
+      "E6",
+      "F6",
+      "E5"
+    ],
+    "25": [
+      "D7",
+      "C6",
+      "D6",
+      "E6",
+      "F6",
+      "E5"
+    ],
+    "27": [
+      "G7"
+    ],
+    "29": [
+      "E4"
+    ],
+    "33": [
+      "G8",
+      "H7",
+      "G6",
+      "H6",
+      "F5",
+      "G5"
+    ],
+    "35": [
+      "G8",
+      "H7"
+    ],
+    "37": [
+      "E3"
+    ],
+    "39": [
+      "F9",
+      "E8",
+      "F8",
+      "H9"
+    ],
+    "41": [
+      "F4",
+      "G4",
+      "G3",
+      "H3"
+    ],
+    "43": [
+      "F2"
+    ],
+    "49": [
+      "G2",
+      "H2",
+      "F1"
+    ],
+    "51": [
+      "H9",
+      "H8"
+    ],
+    "53": [
+      "J2"
+    ],
+    "55": [
+      "G2",
+      "H2",
+      "F1",
+      "G1"
+    ],
+    "57": [
+      "G9",
+      "H9",
+      "J9",
+      "G8",
+      "J8"
+    ],
+    "59": [
+      "J2"
+    ],
+    "61": [
+      "G7"
+    ],
+    "67": [
+      "J2"
+    ]
+  },
+  "aim": {
+    "1": "F4-H6",
+    "3": "F7-H9",
+    "5": "F5-H7",
+    "7": "D7-F8",
+    "9": "B2-E4",
+    "11": "E4-G6",
+    "13": "D3-F5",
+    "15": "G3-J5",
+    "17": "G6-J8",
+    "19": "G5-J7",
+    "21": "A4-C6",
+    "23": "C5-E6",
+    "25": "A5-C7",
+    "27": "F7-H9",
+    "29": "C3-E4",
+    "31": "A7-C9",
+    "33": "A8-C9",
+    "35": "G7-J9",
+    "37": "D1-F3",
+    "39": "F8-H9",
+    "41": "F1-H3",
+    "43": "E1-G2",
+    "45": "G1-J3",
+    "47": "C1-E3",
+    "49": "F1-H2",
+    "51": "G8-J9",
+    "53": "H1-J3",
+    "55": "D1-G2",
+    "57": "G8-J9",
+    "59": "H1-J3",
+    "61": "F6-H8",
+    "63": "A8-C9",
+    "65": "H1-J3",
+    "67": "H1-J4",
+    "69": "G1-J3",
+    "71": "B6-D8"
+  }
+}

@@ -1,0 +1,203 @@
+{
+  "id": "g14",
+  "title": "Hold the bottom half",
+  "summary": "When the board splits into White's top and your bottom, block each invader from linking up with its friends; five invasions that each die are worth more than chasing anything.",
+  "tags": [
+    "split board",
+    "invasion",
+    "blocking",
+    "close game",
+    "endgame"
+  ],
+  "clarity": 3,
+  "plan": [
+    [
+      1,
+      "Opening: take the center and both lower corners while White builds across the top."
+    ],
+    [
+      9,
+      "Border: build a center wall from E6 down to D5 so White's top stones can't push into my bottom half."
+    ],
+    [
+      13,
+      "Defense: White drops stones into the bottom; I block each one off from the others so none of them can live."
+    ],
+    [
+      37,
+      "Endgame: push into White's top where I can, connect my wall, and fill the last edges. It's close, so every point counts."
+    ]
+  ],
+  "notes": {
+    "1": "I take the center point, E5. On 9×9 it touches every side, so whatever White does, I can answer in the other direction.",
+    "2": "White takes the upper right at G7.",
+    "3": "C4 claims the lower left. Together with E5, it marks the bottom-left as mine.",
+    "4": "White adds E7, building a line across the top.",
+    "5": "G5 claims the right side below White's G7, so the bottom-right is mine too. White's area is the top; mine is the bottom.",
+    "6": "White extends the top to the left with C6.",
+    "7": "D7 tries to split White's C6 from E7. It's ambitious and the engine expects this stone to die, but White has to spend moves to capture it.",
+    "8": "White plays D6, pressing my D7 stone down to two liberties.",
+    "9": "E6 stands between White's top and my center. If White got E6, it would push right into my bottom half; now E7 has only two liberties.",
+    "10": "White protects E7 with E8.",
+    "11": "D5 blocks White's C6-D6 from coming down the center. My wall now runs E6, E5, D5, and White's top stones face only the top.",
+    "12": "White plays B7. A mistake of about 3 points: B6 would have pushed farther down the left side.",
+    "13": "The border is set, so I take the bottom-right with H4. If I don't, White gets in first at the bottom and my area shrinks by a lot.",
+    "14": "White invades at G3.",
+    "15": "G3 is alone in my area, so I don't chase it. C3 makes the bottom-left solid; if White got E2 or D3 first, it would have a base inside my side.",
+    "16": "White plays H6, reaching down the right side toward G3.",
+    "17": "H5 blocks H6 from coming down and connects G5 to H4. G3 now has no friend to reach.",
+    "18": "White invades again at D2.",
+    "19": "H2 takes the corner under G3. Without it, G3 could slide into the corner and try to make eyes there.",
+    "20": "White adds C2, trying to build a base with D2.",
+    "21": "B2 blocks C2-D2 from the left edge. If White got B3, it would cut into my bottom-left, a swing of about 23 points.",
+    "22": "White plays B5, pushing down the left side.",
+    "23": "B4 blocks B5 from going any further down and keeps the left edge mine.",
+    "24": "White connects G3 to a new stone at H3.",
+    "25": "E3 is the key point between White's two invasions. It keeps D2 and G3 apart; if White got E3, they could link up and live, a swing of about 28 points.",
+    "26": "White plays J2, attaching under my H2.",
+    "27": "F2 blocks along the bottom edge so White's left and right invaders stay apart. Skipping it would cost about 35 points.",
+    "28": "White plays D3, pushing out from its D2 stones.",
+    "29": "E4 fixes the gap between E3 and my center. If White got F4, it would cut my bottom stones off from the wall.",
+    "30": "White puts my H2 stone in atari with G2.",
+    "31": "H1 extends H2 out of atari. My corner stones are short of liberties, but White's invaders around them are shorter.",
+    "32": "White plays A2, under my B2.",
+    "33": "A5 hanes under B5, taking the edge point White wants and leaving B5 with two liberties.",
+    "34": "White puts B2 in atari with B1.",
+    "35": "B3 connects B2 to my bottom-left group. If White captured B2, it would get a foothold and the bottom-left would collapse.",
+    "36": "White puts my A5 stone in atari with A6.",
+    "37": "A5 is small, so I let it go and push into the top with F7, between White's E7-E8 and G7 stones. Both White groups drop to three liberties.",
+    "38": "White puts F7 in atari with F8.",
+    "39": "F6 connects F7 to my center wall. White's top border moves back a line.",
+    "40": "White captures A5 with A4, and my bottom-left group is down to three liberties.",
+    "41": "A3 puts both A4 and A2 in atari and gives my bottom-left group room along the edge. Leaving it would let White play E2 and start squeezing the bottom, about 12 points.",
+    "42": "White plays C5, putting my B4 group in atari.",
+    "43": "D4 connects the B4 group to my big center wall. If White got D4, it would capture six stones, a swing of about 36 points.",
+    "44": "White plays J6, firming up the right side of the top.",
+    "45": "G6 closes the gap between F6 and G5 and leaves G7 with two liberties.",
+    "46": "White connects at H7.",
+    "47": "J5 closes the right edge, so White can't slide down the J-line.",
+    "48": "White connects at A5.",
+    "49": "G1 connects under my H-stones and takes a liberty from G2-G3-H3.",
+    "50": "White puts my old D7 stone in atari with C7.",
+    "51": "D7 was dead long ago, so I capture A2 with A1 instead.",
+    "52": "White captures D7 with D8.",
+    "53": "A2 connects A1 to my bottom-left group.",
+    "54": "White fills D7.",
+    "55": "J3 puts J2 in atari and seals the right edge.",
+    "56": "White plays G8, closing its top.",
+    "57": "G4 puts the G3 invasion in atari and fills my last gap.",
+    "58": "White passes.",
+    "59": "Nothing is left worth a point, so I pass. White's top was solid, but every stone it dropped into my bottom half died because I kept them apart. Together with White's B7 slip, that decided a 1.5-point game."
+  },
+  "focus": {
+    "7": [
+      "C6",
+      "E7"
+    ],
+    "9": [
+      "E7",
+      "D6"
+    ],
+    "11": [
+      "C6",
+      "D6"
+    ],
+    "15": [
+      "G3"
+    ],
+    "17": [
+      "H6",
+      "G3"
+    ],
+    "19": [
+      "G3"
+    ],
+    "21": [
+      "C2",
+      "D2"
+    ],
+    "23": [
+      "B5"
+    ],
+    "25": [
+      "D2",
+      "C2",
+      "G3",
+      "H3"
+    ],
+    "27": [
+      "J2",
+      "D2",
+      "C2"
+    ],
+    "33": [
+      "B5"
+    ],
+    "35": [
+      "B2"
+    ],
+    "37": [
+      "E7",
+      "E8",
+      "G7"
+    ],
+    "39": [
+      "F7"
+    ],
+    "41": [
+      "A4",
+      "A2"
+    ],
+    "43": [
+      "B4",
+      "C4",
+      "A3",
+      "B3",
+      "C3",
+      "B2"
+    ],
+    "45": [
+      "G7"
+    ],
+    "49": [
+      "G2",
+      "G3",
+      "H3"
+    ],
+    "55": [
+      "J2"
+    ],
+    "57": [
+      "G3",
+      "H3",
+      "G2"
+    ]
+  },
+  "aim": {
+    "1": "D4-F6",
+    "3": "B2-D4",
+    "5": "F4-H6",
+    "7": "C6-E7",
+    "9": "D6-F7",
+    "11": "C5-E6",
+    "13": "G2-J5",
+    "15": "B2-D4",
+    "17": "G4-J6",
+    "19": "G1-J3",
+    "21": "A1-C3",
+    "23": "A3-C5",
+    "25": "D2-F4",
+    "27": "E1-G2",
+    "29": "D3-F5",
+    "31": "G1-J2",
+    "33": "A4-B6",
+    "35": "A1-C3",
+    "37": "E7-G8",
+    "39": "E6-G7",
+    "41": "A2-B4",
+    "43": "C3-E5",
+    "45": "F5-H7",
+    "47": "H4-J6",
+    "49": "F1-H2"
+  }
+}

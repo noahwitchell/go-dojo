@@ -122,6 +122,14 @@ details.setup[open] summary { margin-bottom: 10px; }
 .lesson .fig canvas { width: 140px; height: 140px; border-radius: 5px; }
 @media (max-width: 420px) { .lesson .fig { grid-template-columns: 1fr; } .cards { grid-template-columns: 1fr; } }
 
+/* study games */
+.plan { border: 1.5px solid var(--ink); border-radius: 12px; padding: 9px 12px; font-size: 13.5px; line-height: 1.35; display: flex; gap: 8px; align-items: baseline; }
+.plan b { flex: none; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+#sCoach p { white-space: pre-line; }
+#sSlider { width: 100%; accent-color: var(--ink); height: 28px; }
+.sgtally { font-size: 12.5px; color: var(--soft); font-variant-numeric: tabular-nums; }
+.gcard.read { border-color: var(--green); }
+
 /* tab bar */
 nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--paper); border-top: 1px solid var(--line); padding: 8px max(16px, env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
 nav.tabs .inner { max-width: 520px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
@@ -247,7 +255,33 @@ nav.tabs .inner { max-width: 520px; margin: 0 auto; display: grid; grid-template
   </section>
 
   <!-- LEARN -->
-  <section class="view" id="v-learn" data-view="learn" hidden></section>
+  <section class="view" id="v-learn" data-view="learn" hidden>
+    <div id="learnHome" class="view">
+      <button class="concept" id="studyOpen"><canvas></canvas><span class="body"><span class="t">Study games</span><span class="s">Thirty 9×9 games where Black explains every move. Watch how a strong player thinks, or guess each Black move first.</span><span class="s" id="studyProg"></span></span></button>
+      <div id="learnLessons" class="view"></div>
+    </div>
+    <div id="studyList" class="view" hidden>
+      <div class="drillhead"><div><h2>Study games</h2><p class="muted" style="margin-top:4px">Black is a strong player and explains every move. White ranges from a careful player to a sloppy one. Start at the top: the early games are the clearest.</p></div><button class="btn" id="sgBack">Learn</button></div>
+      <div id="sgCards" class="view" style="gap:8px"></div>
+    </div>
+    <div id="studyView" class="view" hidden>
+      <div class="drillhead"><div><h2 id="sTitle"></h2><p class="muted" id="sSub" style="margin-top:4px"></p></div><button class="btn" id="sList">Games</button></div>
+      <div class="row" style="justify-content:space-between;align-items:center"><div class="seg" id="sMode"><button data-v="watch">Watch</button><button data-v="guess">Guess Black</button></div><span class="sgtally" id="sTally"></span></div>
+      <div class="plan" id="sPlan"><b>Plan</b><span></span></div>
+      <div class="boardwrap"><canvas id="sBoard" aria-label="Study game board"></canvas></div>
+      <div class="btns">
+        <button class="btn" id="sFirst" aria-label="First move">|◀</button>
+        <button class="btn" id="sPrev" aria-label="Previous move">◀</button>
+        <button class="btn primary" id="sNext" aria-label="Next move">▶</button>
+        <button class="btn" id="sLast" aria-label="Last move">▶|</button>
+      </div>
+      <div class="coach" id="sCoach"><span class="tag">Black</span><p></p></div>
+      <div class="meter" title="Who is ahead, by KataGo's count (komi included)"><i id="sMeter"></i></div>
+      <div class="status"><span class="who" id="sMove"></span><span class="caps" id="sWin"></span></div>
+      <input type="range" id="sSlider" min="0" value="0" aria-label="Move">
+      <div class="row"><button class="btn toggle" id="sTerr" aria-pressed="false">Territory</button><button class="btn toggle" id="sArea" aria-pressed="true">Show the aim</button></div>
+    </div>
+  </section>
 </div>
 
 <nav class="tabs" aria-label="Sections"><div class="inner" role="tablist">
@@ -406,6 +440,12 @@ class BoardView {
         c.fillRect(x - sz / 2, y - sz / 2, sz, sz);
       }
     }
+    // study: area a move is aiming at
+    if (d.area) {
+      c.fillStyle = css('--accent'); c.globalAlpha = 0.22;
+      for (const i of d.area) { if (d.stones[i]) continue; const [x, y] = P(i); c.fillRect(x - cell / 2 + 1, y - cell / 2 + 1, cell - 2, cell - 2); }
+      c.globalAlpha = 1;
+    }
     // stones
     const R = cell * 0.47;
     const stone = (i, col, alpha) => {
@@ -444,6 +484,14 @@ class BoardView {
         for (const s of ch.stones) { const [x, y] = P(s); c.beginPath(); c.arc(x, y, R * 0.98, 0, 7); c.stroke(); }
         if (L === 1) { const [x, y] = P(ch.libs[0]); c.fillStyle = css('--accent'); c.beginPath(); c.arc(x, y, cell * 0.12, 0, 7); c.fill(); }
       }
+    }
+    if (d.rings) {
+      c.strokeStyle = css('--accent'); c.lineWidth = Math.max(2, cell * 0.09);
+      for (const i of d.rings) { const [x, y] = P(i); c.beginPath(); c.arc(x, y, R * 1.04, 0, 7); c.stroke(); }
+    }
+    if (d.guessRing != null && d.guessRing >= 0) {
+      const [x, y] = P(d.guessRing); c.strokeStyle = css('--ink'); c.lineWidth = Math.max(2, cell * 0.08); c.setLineDash([cell * 0.12, cell * 0.08]);
+      c.beginPath(); c.arc(x, y, R * 0.9, 0, 7); c.stroke(); c.setLineDash([]);
     }
     // last move
     if (d.last != null && d.last >= 0 && d.stones[d.last]) {
@@ -1164,7 +1212,7 @@ const LESSONS = [
     list: ['Ten minutes of drills. Redo the ones you missed until you see the answer instantly.', 'Three Capture Go games on 9×9. They train blocking and chasing with no fear of losing territory.', 'One 9×9 game against the computer with handicap. Turn on Territory to see the swings. Win three in a row, then drop a stone.', 'After each game, undo to the move where the win-chance bar dropped most, and try something else.'] },
 ];
 function renderLearn() {
-  const v = $('#v-learn'); v.innerHTML = '<h2>How to play well</h2>';
+  const v = $('#learnLessons'); v.innerHTML = '<h2>How to play well</h2>';
   for (const L of LESSONS) {
     const el = document.createElement('article'); el.className = 'lesson';
     let html = `<h3>${L.h}</h3><p class="proverb">${L.proverb}</p>`;
@@ -1180,6 +1228,128 @@ function renderLearn() {
   }
 }
 
+/* ================= study games (Learn) ================= */
+const STUDY = window.GoStudy || [];
+const study = { view: new BoardView($('#sBoard')), g: null, i: 0, mode: store.get('studyMode', 'watch'), pick: -1, terr: false, area: true, res: store.get('study', {}), verdict: null };
+const sgRes = (g) => study.res[g.id] || (study.res[g.id] = { seen: 0, guesses: {} });
+const saveStudy = () => store.set('study', study.res);
+const ownAt = (g, i) => { const s = g.own[Math.min(i, g.own.length - 1)]; const a = new Float32Array(81); for (let k = 0; k < 81; k++) a[k] = (s.charCodeAt(k) - 97) / 10 - 1; return a; };
+function studyBoard(g, upto) {
+  const b = new E.Board(g.size); let c = BLACK;
+  for (let k = 0; k < upto && k < g.moves.length; k++) { b.play(g.moves[k], c); c = 3 - c; }
+  return b;
+}
+function guessStats(g) {
+  const r = study.res[g.id], gs = r ? Object.values(r.guesses) : [];
+  return { n: gs.length, same: gs.filter(v => v === 'same').length, good: gs.filter(v => v === 'same' || v === 'good').length, total: Object.keys(g.cands).length };
+}
+function renderStudyHome() {
+  const read = STUDY.filter(g => (study.res[g.id] || {}).seen >= g.moves.length).length;
+  $('#studyProg').innerHTML = STUDY.length ? `<b>${read} of ${STUDY.length}</b> games played through` : 'Games are still being prepared.';
+  const g = STUDY[0];
+  if (g) requestAnimationFrame(() => new BoardView($('#studyOpen canvas'), { interactive: false, coords: false }).show({ n: 9, stones: studyBoard(g, 24).s }));
+}
+function renderStudyList() {
+  const L = $('#sgCards'); L.innerHTML = '';
+  STUDY.forEach((g, k) => {
+    const r = study.res[g.id] || { seen: 0 }, st = guessStats(g), done = r.seen >= g.moves.length;
+    const card = document.createElement('button'); card.className = 'gcard' + (done ? ' read' : '');
+    const res = g.result.startsWith('B') ? 'Black wins' : 'White wins';
+    const margin = g.result.endsWith('R') ? 'by resignation' : 'by ' + g.result.split('+')[1];
+    card.innerHTML = `<canvas></canvas><span class="body"><span class="t">${k + 1}. ${g.title}</span><span class="s">${g.summary}</span><span class="s">${g.moves.length} moves · ${res} ${margin}${st.n ? ` · guessed ${st.n}, ${st.good} good` : done ? ' · played through' : r.seen ? ` · at move ${r.seen}` : ''}</span></span>`;
+    card.onclick = () => openStudy(g);
+    L.appendChild(card);
+    requestAnimationFrame(() => new BoardView(card.querySelector('canvas'), { interactive: false, coords: false }).show({ n: 9, stones: studyBoard(g, g.moves.length).s }));
+  });
+}
+function showStudy(which) {
+  $('#learnHome').hidden = which !== 'home'; $('#studyList').hidden = which !== 'list'; $('#studyView').hidden = which !== 'view';
+  if (which === 'home') renderStudyHome(); if (which === 'list') renderStudyList();
+  window.scrollTo({ top: 0 });
+}
+$('#studyOpen').onclick = () => showStudy('list');
+$('#sgBack').onclick = () => showStudy('home');
+$('#sList').onclick = () => showStudy('list');
+function openStudy(g) {
+  study.g = g; study.pick = -1; study.verdict = null;
+  const r = sgRes(g); study.i = r.seen && r.seen < g.moves.length ? r.seen : 0;
+  if (study.mode === 'guess' && study.i % 2 === 1) study.i--; // land before a Black move
+  $('#sTitle').textContent = g.title; $('#sSub').textContent = `Game ${STUDY.indexOf(g) + 1} of ${STUDY.length} · ${g.result.startsWith('B') ? 'Black' : 'White'} wins ${g.result.endsWith('R') ? 'by resignation' : 'by ' + g.result.split('+')[1]}`;
+  $('#sSlider').max = g.moves.length;
+  showStudy('view'); renderStudy();
+}
+const isBlackTurn = (i) => i % 2 === 0;
+function needsGuess() { const g = study.g, i = study.i; return study.mode === 'guess' && i < g.moves.length && isBlackTurn(i) && g.moves[i] >= 0 && !(i in sgRes(g).guesses); }
+function planAt(g, i) { let t = ''; for (const [k, txt] of g.plan) if (k <= Math.max(0, i - 1)) t = txt; return t || (g.plan[0] ? g.plan[0][1] : ''); }
+function renderStudy() {
+  const g = study.g, i = study.i, b = studyBoard(g, i), n = 9;
+  const last = i > 0 ? g.moves[i - 1] : -1, ask = needsGuess();
+  const blackMove = i > 0 && isBlackTurn(i - 1);
+  study.view.show({
+    n, stones: b.s, board: b, last, own: study.terr ? ownAt(g, i) : null,
+    area: study.area && !ask && blackMove ? g.aim[i - 1] || null : null,
+    rings: !ask && g.focus[i - 1] ? g.focus[i - 1] : null,
+    ghost: ask ? study.pick : -1, ghostColor: BLACK,
+    guessRing: study.verdict && study.verdict.i === i ? study.verdict.p : -1,
+  });
+  $('#sSlider').value = i;
+  const sc = g.score[Math.min(i, g.score.length - 1)], r1 = Math.round(Math.abs(sc));
+  $('#sMeter').style.width = Math.max(3, Math.min(97, 50 + sc * 3)) + '%';
+  $('#sWin').textContent = r1 < 1 ? 'About even' : `${sc > 0 ? 'Black' : 'White'} ahead by ${r1}`;
+  $('#sMove').textContent = i === 0 ? `Start · ${g.moves.length} moves` : `Move ${i} of ${g.moves.length} · ${isBlackTurn(i - 1) ? 'Black' : 'White'} ${last < 0 ? 'passes' : 'at ' + coord(last, n)}`;
+  $('#sPlan span').textContent = planAt(g, i);
+  $('#sPlan').hidden = !planAt(g, i);
+  const st = guessStats(g);
+  $('#sTally').textContent = study.mode === 'guess' ? `Guessed ${st.n} of ${st.total} · ${st.same} same, ${st.good - st.same} also good` : '';
+  const coach = $('#sCoach');
+  if (ask) setCoach(coach, '', 'Your move', study.pick >= 0 ? `You picked ${coord(study.pick, n)}. Tap it again to lock it in, or tap somewhere else.` : 'Where would Black play? Tap a point, then tap it again to lock it in.');
+  else if (i === 0) setCoach(coach, '', 'Start', (g.summary ? g.summary + '\n\n' : '') + (study.mode === 'guess' ? 'Before each Black move, tap where you would play. Then you see what Black chose and why.' : 'Step forward with ▶. After each Black move, Black explains the thinking, and the red shading shows the area that move is working on.'));
+  else {
+    const note = g.notes[i - 1] || (last < 0 ? 'Pass.' : '');
+    const v = study.verdict && study.verdict.i === i ? study.verdict : null;
+    if (v) setCoach(coach, v.kind, v.tag, v.text + (note ? '\n\n' + note : ''));
+    else if (i === g.moves.length) setCoach(coach, 'good', 'Result', (note ? note + '\n\n' : '') + (g.result.startsWith('B') ? 'Black wins ' : 'White wins ') + (g.result.endsWith('R') ? 'by resignation.' : 'by ' + g.result.split('+')[1] + ' points (komi ' + g.komi + ').'));
+    else setCoach(coach, '', isBlackTurn(i - 1) ? 'Black' : 'White', note);
+  }
+  $('#sPrev').disabled = $('#sFirst').disabled = i === 0;
+  $('#sNext').disabled = $('#sLast').disabled = i === g.moves.length;
+  $('#sNext').textContent = ask ? (study.pick >= 0 ? 'Lock in' : 'Show') : '▶';
+  document.querySelectorAll('#sMode button').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === study.mode));
+  const r = sgRes(g); if (i > r.seen) { r.seen = i; saveStudy(); }
+}
+function judgeGuess(p) {
+  const g = study.g, i = study.i, real = g.moves[i], n = 9, cs = g.cands[i] || [];
+  const realLoss = (cs.find(c => c[0] === real) || [0, 0])[1];
+  let kind, tag, text, key;
+  if (p === real) { kind = 'good'; tag = 'Same'; key = 'same'; text = `You played ${coord(p, n)}, the same move as Black.`; }
+  else if (p < 0) { kind = 'warn'; tag = 'Skipped'; key = 'skip'; text = `Black played ${coord(real, n)}.`; }
+  else {
+    const c = cs.find(x => x[0] === p);
+    const worse = c ? Math.max(0, c[1] - realLoss) : null;
+    if (c && worse <= 1) { kind = 'good'; tag = 'Also good'; key = 'good'; text = `Your ${coord(p, n)} is about as good as Black's ${coord(real, n)} by KataGo's count.`; }
+    else if (c && worse <= 3) { kind = 'warn'; tag = 'Close'; key = 'close'; text = `Black played ${coord(real, n)}. Your ${coord(p, n)} (dashed ring) is a reasonable idea, about ${Math.round(worse * 2) / 2} points worse.`; }
+    else if (c) { kind = 'bad'; tag = 'Different'; key = 'off'; text = `Black played ${coord(real, n)}. Your ${coord(p, n)} (dashed ring) costs about ${Math.round(worse)} points here.`; }
+    else { kind = 'bad'; tag = 'Different'; key = 'off'; text = `Black played ${coord(real, n)}. KataGo didn't seriously consider your ${coord(p, n)} (dashed ring), so it's likely a few points worse or more.`; }
+  }
+  sgRes(g).guesses[i] = key; saveStudy();
+  study.i = i + 1; study.verdict = { i: i + 1, p, kind, tag, text }; study.pick = -1;
+  renderStudy();
+}
+study.view.onTap = (p) => {
+  if (!needsGuess()) return;
+  if (study.view.data.stones[p]) return;
+  if (study.pick === p) judgeGuess(p); else { study.pick = p; renderStudy(); }
+};
+const sGo = (i) => { study.i = Math.max(0, Math.min(study.g.moves.length, i)); study.pick = -1; renderStudy(); };
+$('#sFirst').onclick = () => sGo(0);
+$('#sPrev').onclick = () => sGo(study.i - 1);
+$('#sNext').onclick = () => { if (needsGuess()) { judgeGuess(study.pick >= 0 ? study.pick : -1); return; } sGo(study.i + 1); };
+$('#sLast').onclick = () => sGo(study.g.moves.length);
+$('#sSlider').oninput = (e) => sGo(+e.target.value);
+document.querySelectorAll('#sMode button').forEach(x => x.onclick = () => { study.mode = x.dataset.v; store.set('studyMode', study.mode); study.pick = -1; renderStudy(); });
+$('#sTerr').onclick = () => { study.terr = !study.terr; $('#sTerr').setAttribute('aria-pressed', study.terr); renderStudy(); };
+$('#sArea').onclick = () => { study.area = !study.area; $('#sArea').setAttribute('aria-pressed', study.area); renderStudy(); };
+
 /* ================= tabs ================= */
 function showTab(t) {
   document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
@@ -1187,15 +1357,15 @@ function showTab(t) {
   $('#subtitle').textContent = { play: 'Play', drills: 'Drills', atari: 'Capture Go', learn: 'Learn' }[t];
   store.set('tab', t);
   if (t === 'drills' && $('#drillPlay').hidden) renderDrillList();
-  requestAnimationFrame(() => { play.view.draw(); drill.view.draw(); atari.view.draw(); });
+  requestAnimationFrame(() => { play.view.draw(); drill.view.draw(); atari.view.draw(); if (study.g) study.view.draw(); });
 }
 document.querySelectorAll('.tab').forEach(b => b.onclick = () => showTab(b.dataset.tab));
 const mq = window.matchMedia('(prefers-color-scheme: dark)');
-const redraw = () => { play.view.draw(); drill.view.draw(); atari.view.draw(); };
+const redraw = () => { play.view.draw(); drill.view.draw(); atari.view.draw(); study.view.draw(); };
 mq.addEventListener && mq.addEventListener('change', redraw);
 new MutationObserver(redraw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
-setupControls(); newGame(); atariNew(); renderLearn(); renderDrillList();
+setupControls(); newGame(); atariNew(); renderLearn(); renderStudyHome(); renderDrillList();
 showTab(store.get('tab', 'play'));
 $('#engineNote').textContent = worker ? '' : 'single-thread mode';
 })();

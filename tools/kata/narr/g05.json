@@ -1,0 +1,235 @@
+{
+  "id": "g05",
+  "title": "Many fights, one seki",
+  "summary": "When the board breaks into many small fights, keep your own stones connected first, and look for invasions that cost White points even if they don't fully live, like the corner that ended in seki.",
+  "tags": [
+    "fighting",
+    "invasion",
+    "cutting",
+    "seki",
+    "connection"
+  ],
+  "clarity": 2,
+  "plan": [
+    [
+      1,
+      "Opening: claim the lower center and right, then hane back when White leans on my stones."
+    ],
+    [
+      11,
+      "Build the top right: block White's left-side wall from spreading right, and keep my E7 stones connected."
+    ],
+    [
+      23,
+      "Probe White's areas: poke into the top-left and bottom-right corners to make White spend moves there."
+    ],
+    [
+      31,
+      "Cut and keep alive: separate White's right-side stones at G5 and grow my corner stones so White can't kill them."
+    ],
+    [
+      43,
+      "Endgame: secure the top right, fix my weak connections, and settle the bottom-right corner as seki."
+    ]
+  ],
+  "notes": {
+    "1": "F4 takes the lower right, a step off the center. It still reaches most of the board.",
+    "2": "White plays D6, in the upper left.",
+    "3": "D5 attaches under White's D6. I'm claiming the lower half, and the stone links with F4 so White can't come down through the middle.",
+    "4": "White hanes at C5 and my D5 drops to two liberties.",
+    "5": "C4 hanes back around the C5 stone, which drops to two liberties. If I don't, White plays E5 and my D5 gets surrounded.",
+    "6": "White connects at C6, making a solid wall facing left.",
+    "7": "White's wall faces left, so I take the big open right side. G6 with F4 makes a frame on the right; if I wait, White's F5 splits them apart.",
+    "8": "White hanes under my C4 at B4.",
+    "9": "D3 gives my C4 stone a base and blocks White from sliding along the bottom. The B4 stone is now cut off and weak.",
+    "10": "White invades the lower right at G4, next to my F4.",
+    "11": "Instead of answering at G4, I take E7. It stops White's wall from growing into the top, and E7 and G6 together start a top-right area.",
+    "12": "White pushes at E6, and my E7 stone drops to three liberties.",
+    "13": "F6 blocks White's wall and links E7 to G6, so my top-right stones work as one shape. If I skip it, White's G5 pushes in between my stones.",
+    "14": "White blocks under my F4 at F3, leaving it with two liberties.",
+    "15": "E5 connects D5 to the F4 side. If White played F5 here, it would cut my F4 off and break into the center.",
+    "16": "White extends up the right side with H5.",
+    "17": "B3 takes the bottom-left corner and puts White's B4 down to two liberties. If White got B3, the corner would be White's.",
+    "18": "White extends to D7, and my E7 is down to two liberties.",
+    "19": "H6 blocks H5 from walking up the right side. White's H5 is down to three liberties with my wall above it.",
+    "20": "White takes E2, building the bottom.",
+    "21": "E8 saves my E7 stone, which was down to two liberties. If White played F7, E7 would be captured and my top would fall apart.",
+    "22": "White extends to D8 along my top stones.",
+    "23": "B8 probes the top-left corner. It's unlikely to live, but White has to answer, and later it may help me squeeze White's stones.",
+    "24": "White blocks at B7.",
+    "25": "B5 puts White's B4 in atari and takes a liberty from White's left-side wall. The bottom-left is mine if B4 dies.",
+    "26": "White plays E9, a mistake of about 3 points. My E8-E7 drops to two liberties, but B6 was bigger for White.",
+    "27": "B6 cuts White's B7 off from its wall. The wall drops to three liberties, and B7 has only two.",
+    "28": "White protects at A8, and my B8 drops to two liberties.",
+    "29": "H2 invades the bottom-right corner. White's stones there are thin, and if this stone grows into a group, White's whole bottom gets smaller.",
+    "30": "White blocks at H3.",
+    "31": "G5 cuts. White's H5 and G4 are separated and each has two liberties, and my F4 is linked to my right-side wall.",
+    "32": "White plays J4 to help its H5 stone.",
+    "33": "G2 gives my H2 stone a partner. Now the two have five liberties and White has to work to kill them.",
+    "34": "White connects at G3, leaving my G2-H2 with four liberties.",
+    "35": "D2 blocks the bottom edge and puts White's E2 down to three liberties. My D3 group now has a stone on the second line too.",
+    "36": "White plays D1, a mistake of about 6 points. F2, to take room from my corner stones, was the key move.",
+    "37": "J2 extends my corner stones to the edge. With three stones and five liberties, they're hard to kill now.",
+    "38": "White connects at E3, putting my D3-D2 down to three liberties.",
+    "39": "J6 closes the right edge. White's H5 is trapped below my wall, and if White got J3 first, my corner stones would be in danger.",
+    "40": "White hanes at C2, and my D3-D2 drops to two liberties.",
+    "41": "B2 makes my bottom-left solid and puts C2 down to two liberties. Now if White ataris my D3-D2 at D4, I extend to C3 and C2 is the one in atari.",
+    "42": "White adds H1, taking a liberty from my corner stones.",
+    "43": "G8 secures the top-right area. If White got F7 or G8 first, it would cut into the biggest space I have.",
+    "44": "White plays E4, putting my F4 in atari.",
+    "45": "D4 connects my left stones into one group. It only has two liberties, but White can't attack both sides at once.",
+    "46": "White ataris my B8 stone with B9. It's lost, but it cost White moves.",
+    "47": "J5 puts H5 in atari. White has to save it, and my right edge gets one stone stronger.",
+    "48": "White adds G1, down to three liberties on my corner stones.",
+    "49": "E1 is a throw-in: a stone placed where it will be captured. It ataris D1, and when White captures at F1, White fills in its own space instead of getting E1 for free.",
+    "50": "White captures at F1.",
+    "51": "F9 puts White's E9 in atari. If White got G9, it would reach into my top-right area.",
+    "52": "White plays B1, under my bottom-left stones.",
+    "53": "I capture E9 with D9. White's big left group drops to two liberties.",
+    "54": "White ataris D9 with C9.",
+    "55": "A4 captures B4 and makes the bottom-left mine. D9 was only one stone; if White got A4, my left stones would be in trouble.",
+    "56": "White connects H5 with H4.",
+    "57": "A2 secures the bottom-left corner so White's B1 can't make trouble.",
+    "58": "White plays A6, and my B6-B5 drops to two liberties.",
+    "59": "A5 connects and puts A6 in atari.",
+    "60": "White connects at A7.",
+    "61": "F5 connects my F4 stone, which was still in atari, to the rest.",
+    "62": "White connects at E1.",
+    "63": "A1 puts White's B1 in atari.",
+    "64": "White plays H9 inside my top right, a mistake of about 4 points. Saving B1 at C1 was bigger.",
+    "65": "I capture B1 with C1. White's C2 is now in atari too.",
+    "66": "White plays G7, another stone that can't live in my top right.",
+    "67": "B1 connects C1 to my corner, and C2 is dead.",
+    "68": "White captures D9 with E9.",
+    "69": "F7 puts G7 in atari and keeps my top-right border whole.",
+    "70": "White connects at D9.",
+    "71": "J3 settles the bottom-right as seki: my four corner stones and White's big bottom group share the last two liberties, F2 and J1. Whoever plays there first gets captured, so both stay alive with no points.",
+    "72": "White captures B8 with C8.",
+    "73": "F8 closes the last gap in my top-right border.",
+    "74": "White passes.",
+    "75": "Nothing is left worth a point, so I pass. My top right and bottom left were bigger than White's top left, my corner invasion turned White's bottom into seki, and White's D1 and H9 mistakes added about 10 points; Black wins by 6.5."
+  },
+  "focus": {
+    "9": [
+      "B4"
+    ],
+    "17": [
+      "B4"
+    ],
+    "19": [
+      "H5"
+    ],
+    "21": [
+      "E8",
+      "E7"
+    ],
+    "25": [
+      "B4"
+    ],
+    "27": [
+      "B7"
+    ],
+    "31": [
+      "H5",
+      "G4"
+    ],
+    "33": [
+      "G2",
+      "H2"
+    ],
+    "37": [
+      "G2",
+      "H2",
+      "J2"
+    ],
+    "39": [
+      "H5"
+    ],
+    "41": [
+      "C2"
+    ],
+    "45": [
+      "D4",
+      "D3",
+      "D2",
+      "C4",
+      "D5",
+      "E5"
+    ],
+    "47": [
+      "H5"
+    ],
+    "49": [
+      "D1"
+    ],
+    "51": [
+      "E9"
+    ],
+    "53": [
+      "E9"
+    ],
+    "55": [
+      "B4"
+    ],
+    "59": [
+      "A6"
+    ],
+    "61": [
+      "F4"
+    ],
+    "63": [
+      "B1"
+    ],
+    "65": [
+      "B1",
+      "C2"
+    ],
+    "69": [
+      "G7"
+    ],
+    "71": [
+      "J3",
+      "J2",
+      "H2",
+      "G2"
+    ]
+  },
+  "aim": {
+    "1": "E3-G5",
+    "3": "C4-F6",
+    "5": "B3-D5",
+    "7": "F5-H7",
+    "9": "B2-D4",
+    "11": "D7-F9",
+    "13": "E6-G7",
+    "15": "D4-F5",
+    "17": "A2-C4",
+    "19": "G5-J7",
+    "21": "E7-F9",
+    "23": "A7-C9",
+    "25": "A3-C5",
+    "27": "A5-C7",
+    "29": "G1-J3",
+    "31": "F4-H5",
+    "33": "G1-J3",
+    "35": "C1-E3",
+    "37": "G1-J3",
+    "39": "H5-J7",
+    "41": "A1-C3",
+    "43": "F7-J9",
+    "45": "C3-E5",
+    "47": "H4-J6",
+    "49": "D1-F2",
+    "51": "E8-G9",
+    "53": "C8-E9",
+    "55": "A3-B5",
+    "57": "A1-B3",
+    "59": "A4-B6",
+    "61": "E4-F5",
+    "63": "A1-C2",
+    "65": "A1-C2",
+    "69": "F6-H8",
+    "71": "F1-J3",
+    "73": "E7-G8"
+  }
+}
