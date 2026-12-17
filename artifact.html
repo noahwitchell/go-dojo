@@ -1,4 +1,8 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>Go Dojo</title>
+<meta name="claude:search" content="A phone-sized Go (baduk, weiqi) trainer. Play the computer at four levels or another person on the same phone, on 9x9, 13x13 or 19x19 boards with handicaps. Also has capture and life-and-death drills, Capture Go, replayable past games, and narrated study games. Flat paper-and-ink look.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -143,7 +147,7 @@ nav.tabs .inner { max-width: 520px; margin: 0 auto; display: grid; grid-template
 .spin { display: inline-block; width: 12px; height: 12px; border: 2px solid rgba(246,241,232,.35); border-top-color: var(--paper); border-radius: 50%; animation: sp .8s linear infinite; }
 @keyframes sp { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .spin { animation-duration: 3s; } .meter i { transition: none; } }
-</style>
+</style></head><body>
 
 <div class="app">
   <header class="top"><h1>Go Dojo<small id="subtitle">Play</small></h1><span class="caps" id="engineNote"></span></header>
@@ -2952,3 +2956,5 @@ showTab(store.get('tab', 'play'));
 $('#engineNote').textContent = worker ? '' : 'single-thread mode';
 })();
 </script>
+
+</body></html>
