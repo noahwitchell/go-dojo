@@ -39,6 +39,7 @@ p { margin: 0; }
 .seg button { border: 0; border-left: 1.5px solid var(--ink); background: none; color: var(--ink); font: 600 14px var(--sans); padding: 8px 12px; cursor: pointer; min-height: 38px; }
 .seg button:first-child { border-left: 0; }
 .seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.seg button:disabled { opacity: .4; cursor: default; }
 .btn { border: 1.5px solid var(--ink); background: none; color: var(--ink); font: 700 15px var(--sans); padding: 10px 14px; border-radius: 999px; cursor: pointer; min-height: 44px; }
 .btn.primary { background: var(--ink); color: var(--paper); }
 .btn.toggle { font-size: 13px; min-height: 36px; padding: 6px 14px; border-color: var(--line); color: var(--soft); }
@@ -155,8 +156,8 @@ nav.tabs .inner { max-width: 520px; margin: 0 auto; display: grid; grid-template
       <div class="settings">
         <span class="label">Board</span>
         <div class="seg" id="optSize"><button data-v="9">9×9</button><button data-v="13">13×13</button><button data-v="19">19×19</button></div>
-        <span class="label">Computer</span>
-        <select id="optLevel"><option value="0">Beginner</option><option value="1">Casual</option><option value="2">Club</option><option value="3">Strong</option></select>
+        <span class="label">Opponent</span>
+        <select id="optLevel"><optgroup label="Computer"><option value="0">Beginner</option><option value="1">Casual</option><option value="2">Club</option><option value="3">Strong</option></optgroup><optgroup label="On this phone"><option value="two">Play another person</option></optgroup></select>
         <span class="label">You play</span>
         <div class="seg" id="optColor"><button data-v="1">Black</button><button data-v="2">White</button></div>
         <span class="label">Handicap</span>
@@ -167,7 +168,7 @@ nav.tabs .inner { max-width: 520px; margin: 0 auto; display: grid; grid-template
     </details>
     <div class="status"><span class="who" id="pWho"></span><span class="caps" id="pCaps"></span></div>
     <div class="boardwrap"><canvas id="pBoard" aria-label="Go board"></canvas></div>
-    <div class="meter" title="Computer's estimate of your winning chances"><i id="pMeter"></i></div>
+    <div class="meter" id="pMeterBox" title="Computer's estimate of your winning chances"><i id="pMeter"></i></div>
     <div class="coach" id="pCoach"><span class="tag">Coach</span><p id="pCoachText">Tap the board to play.</p></div>
     <div class="btns">
       <button class="btn" id="pPass">Pass</button>
@@ -194,7 +195,7 @@ nav.tabs .inner { max-width: 520px; margin: 0 auto; display: grid; grid-template
     <div id="histReplay" class="view" hidden>
       <div class="drillhead"><div><h2 id="rTitle"></h2><p class="muted" id="rSub" style="margin-top:4px"></p></div><button class="btn" id="rList">Games</button></div>
       <div class="boardwrap"><canvas id="hBoard" aria-label="Replay board"></canvas></div>
-      <div class="meter" title="Your winning chances by the computer's estimate"><i id="rMeter"></i></div>
+      <div class="meter" id="rMeterBox" title="Your winning chances by the computer's estimate"><i id="rMeter"></i></div>
       <div class="status"><span class="who" id="rMove"></span><span class="caps" id="rWin"></span></div>
       <input type="range" id="rSlider" min="0" value="0" aria-label="Move">
       <div class="btns">
@@ -529,11 +530,12 @@ function handicapPoints(n, k) {
 /* ================= PLAY ================= */
 const play = {
   view: new BoardView($('#pBoard')),
-  size: store.get('size', 9), level: store.get('level', 0), color: store.get('color', BLACK), handi: store.get('handi', 4),
+  size: store.get('size', 9), level: store.get('level', 0), color: store.get('color', BLACK), two: store.get('two', false), handi: store.get('handi', 4),
   confirm: store.get('confirm', null), showLibs: store.get('libs', true), showTerr: false, inspect: false,
   b: null, toMove: BLACK, passes: 0, hist: [], own: null, win: 0.5, thinking: false, over: false, token: 0,
   ghost: -1, marks: null, dead: null, terr: null, komi: 7.5, moveNo: 0,
 };
+const me = () => play.two ? play.toMove : play.color; // whoever may tap the board now: you, or with two players the side to move
 function playState() {
   const b = play.b;
   return { size: play.size, stones: Array.from(b.s), toMove: play.toMove, komi: play.komi, ko: b.ko, last: b.last, last2: b.last2, passes: play.passes, mode: 'score' };
@@ -541,19 +543,23 @@ function playState() {
 function renderPlay() {
   const b = play.b, n = play.size;
   play.view.show({ n, stones: b.s, board: b, last: b.last, libs: play.showLibs && !play.over, own: play.showTerr && !play.over ? play.own : null,
-    ghost: play.ghost, ghostColor: play.color, marks: play.marks, dead: play.dead, terr: play.over ? play.terr : null,
+    ghost: play.ghost, ghostColor: me(), marks: play.marks, dead: play.dead, terr: play.over ? play.terr : null,
     inspect: play.inspect && play.inspected ? play.inspected : null });
   const who = $('#pWho');
   if (play.over) who.innerHTML = '<span>Game over</span>';
   else if (play.thinking) who.innerHTML = `<span class="dot ${play.toMove === BLACK ? 'b' : 'w'}"></span><span>Computer is thinking</span><span class="spin" aria-hidden="true"></span>`;
-  else who.innerHTML = `<span class="dot ${play.toMove === BLACK ? 'b' : 'w'}"></span><span>${play.toMove === play.color ? 'Your move' : 'Computer to move'}</span>`;
+  else who.innerHTML = `<span class="dot ${play.toMove === BLACK ? 'b' : 'w'}"></span><span>${play.two ? nameOf(play.toMove) + ' to play' : play.toMove === play.color ? 'Your move' : 'Computer to move'}</span>`;
   $('#pCaps').textContent = `Captures  B ${b.cap[BLACK]} · W ${b.cap[WHITE]}  ·  komi ${play.komi}`;
   $('#pMeter').style.width = Math.round(100 * (1 - play.win)) + '%';
   $('#pUndo').disabled = !play.hist.length;
-  $('#pPass').disabled = play.over || play.thinking || play.toMove !== play.color;
-  $('#pHint').disabled = play.over || play.thinking || play.toMove !== play.color;
-  $('#tLibs').setAttribute('aria-pressed', play.showLibs); $('#tTerr').setAttribute('aria-pressed', play.showTerr); $('#tInspect').setAttribute('aria-pressed', play.inspect);
-  $('#setupSummary').textContent = `${n}×${n} · ${LEVELS[play.level].name} · ${play.handi > 1 ? play.handi + ' stones' : play.handi === 1 ? '1 stone' : 'even'}`;
+  $('#pPass').disabled = play.over || play.thinking || play.toMove !== me();
+  // two players: nothing that gives one side the computer's opinion (disabled in place so the layout holds still)
+  $('#pHint').disabled = play.two || play.over || play.thinking || play.toMove !== play.color;
+  $('#tTerr').disabled = play.two;
+  $('#pMeterBox').style.visibility = play.two ? 'hidden' : '';
+  $('#optColor').querySelectorAll('button').forEach(b => b.disabled = play.two);
+  $('#tLibs').setAttribute('aria-pressed', play.showLibs); $('#tTerr').setAttribute('aria-pressed', play.showTerr && !play.two); $('#tInspect').setAttribute('aria-pressed', play.inspect);
+  $('#setupSummary').textContent = `${n}×${n} · ${play.two ? 'Two players' : LEVELS[play.level].name} · ${play.handi > 1 ? play.handi + ' stones' : play.handi === 1 ? '1 stone' : 'even'}`;
   $('#subtitle').textContent = 'Play';
 }
 function setupControls() {
@@ -563,8 +569,12 @@ function setupControls() {
   };
   seg('#optSize', play.size, (v) => { play.size = v; store.set('size', v); fillHandi(); newGame(); });
   seg('#optColor', play.color, (v) => { play.color = v; store.set('color', v); newGame(); });
-  $('#optLevel').value = play.level;
-  $('#optLevel').addEventListener('change', (e) => { play.level = +e.target.value; store.set('level', play.level); renderPlay(); });
+  $('#optLevel').value = play.two ? 'two' : play.level;
+  $('#optLevel').addEventListener('change', (e) => {
+    const was = play.two; play.two = e.target.value === 'two'; store.set('two', play.two);
+    if (!play.two) { play.level = +e.target.value; store.set('level', play.level); }
+    if (play.two !== was) newGame(); else renderPlay(); // a new level can join mid-game, a new kind of opponent can't
+  });
   $('#optHandi').addEventListener('change', (e) => { play.handi = +e.target.value; store.set('handi', play.handi); newGame(); });
   const conf = $('#optConfirm');
   conf.checked = confirmOn();
@@ -590,13 +600,17 @@ function newGame() {
   Object.assign(play, { passes: 0, hist: [], own: null, win: 0.5, thinking: false, over: false, ghost: -1, marks: null, dead: null, terr: null, moveNo: 0 });
   $('#pResult').hidden = true;
   const youBlack = play.color === BLACK;
-  setCoach($('#pCoach'), '', 'Coach', play.handi === 1
+  if (play.two) setCoach($('#pCoach'), '', 'Two players', play.handi === 1
+    ? 'Black moves first and White gets only half a point of komi. Pass the phone after each move.'
+    : hp.length ? `Black starts with ${hp.length} stones, so White moves first. Pass the phone after each move.`
+    : 'Black moves first. White gets 7.5 points of komi for going second. Pass the phone after each move.');
+  else setCoach($('#pCoach'), '', 'Coach', play.handi === 1
     ? `One-stone handicap: Black moves first and White gets only half a point of komi instead of ${7.5}. ${youBlack ? 'It is the last step before an even game.' : 'You give Black the edge of the first move.'}`
     : hp.length
     ? `${hp.length} handicap stones for Black. ${youBlack ? 'Use them to attack: you don\'t need to defend every stone.' : 'You give the handicap. Play light and keep your groups connected.'}`
     : (n === 9 ? 'On 9×9 the center matters. Start near the middle, then build toward the corners.' : 'Corners first, then sides, then the center. Corners need the fewest stones to secure.'));
   renderPlay();
-  if (play.toMove !== play.color) aiMove();
+  if (play.toMove !== me()) aiMove();
 }
 function pushHist() { play.inspected = null; play.hist.push({ s: play.b.clone(), toMove: play.toMove, passes: play.passes, own: play.own, win: play.win, moveNo: play.moveNo }); }
 function chainSafety(ch, color) {
@@ -608,20 +622,20 @@ function chainSafety(ch, color) {
 function userPlay(p) {
   if (play.over) { toggleDead(p); return; }
   if (play.inspect) { inspectAt(p); return; }
-  if (play.thinking || play.toMove !== play.color) return;
-  const b = play.b, me = play.color;
+  if (play.thinking || play.toMove !== me()) return;
+  const b = play.b, col = me();
   if (b.s[p]) return;
-  if (!b.isLegal(p, me)) { setCoach($('#pCoach'), 'warn', 'Illegal', p === b.ko ? 'That retakes a ko immediately. Play a threat somewhere else first, then come back.' : 'That point has no liberties for your stone (suicide).'); return; }
+  if (!b.isLegal(p, col)) { setCoach($('#pCoach'), 'warn', 'Illegal', p === b.ko ? 'That retakes a ko immediately. Play a threat somewhere else first, then come back.' : 'That point has no liberties for your stone (suicide).'); return; }
   if (confirmOn() && play.ghost !== p) { play.ghost = p; renderPlay(); return; }
   play.ghost = -1; play.marks = null;
   // coach: was this move slow?
   let note = null;
   if (play.own && play.moveNo > 4) {
-    const sign = me === BLACK ? 1 : -1;
+    const sign = col === BLACK ? 1 : -1;
     const ownHere = play.own[p] * sign;
     let safeNeighbour = null;
-    for (const q of b.nb[p]) if (b.s[q] === me) {
-      const ch = b.chain(q), sf = chainSafety(ch, me);
+    for (const q of b.nb[p]) if (b.s[q] === col) {
+      const ch = b.chain(q), sf = chainSafety(ch, col);
       if (sf != null && sf > 0.88 && ch.libs.length >= 3) safeNeighbour = sf;
     }
     let threatened = false;
@@ -630,8 +644,13 @@ function userPlay(p) {
     else if (!threatened && safeNeighbour != null) note = ['warn', 'Slow move', `That group already looked safe (about ${Math.round(safeNeighbour * 100)}%). Extra eye-making moves cost you a turn. Play elsewhere when your groups are settled.`];
   }
   pushHist();
-  b.play(p, me); play.passes = 0; play.moveNo++; recMove(p, me);
-  play.toMove = 3 - me;
+  b.play(p, col); play.passes = 0; play.moveNo++; recMove(p, col);
+  play.toMove = 3 - col;
+  if (play.two) {
+    const k = b.lastCap, at = coord(p, play.size);
+    setCoach($('#pCoach'), '', k ? 'Capture' : 'Last move', k ? `${nameOf(col)} captured ${k} stone${k > 1 ? 's' : ''} by playing ${at}.` : `${nameOf(col)} played ${at}.`);
+    renderPlay(); return;
+  }
   if (note) setCoach($('#pCoach'), ...note);
   else if (b.lastCap) setCoach($('#pCoach'), 'good', 'Capture', `You captured ${b.lastCap} stone${b.lastCap > 1 ? 's' : ''}.`);
   renderPlay();
@@ -641,10 +660,10 @@ function inspectAt(p) {
   const b = play.b;
   if (!b.s[p]) { setCoach($('#pCoach'), '', 'Inspect', 'Tap a stone to see its group. Tap Inspect group again to go back to playing.'); return; }
   const col = b.s[p], ch = b.chain(p), sf = chainSafety(ch, col);
-  const st = sf == null ? 'Play a few moves first so the computer can judge it.' : sf > 0.8 ? 'Looks safe. You can leave it alone.' : sf > 0.45 ? 'Unsettled. It needs care soon, but not necessarily now.' : 'In danger. Save it, use it as a sacrifice, or let it go and take something bigger.';
+  const st = play.two ? '' : sf == null ? 'Play a few moves first so the computer can judge it.' : sf > 0.8 ? 'Looks safe. You can leave it alone.' : sf > 0.45 ? 'Unsettled. It needs care soon, but not necessarily now.' : 'In danger. Save it, use it as a sacrifice, or let it go and take something bigger.';
   const L = ch.libs.length, other = nameOf(3 - col);
   setCoach($('#pCoach'), sf == null ? '' : sf > 0.8 ? 'good' : sf > 0.45 ? 'warn' : 'bad', 'Inspect',
-    `${nameOf(col)} group (outlined): ${ch.stones.length} stone${ch.stones.length > 1 ? 's' : ''}${sf == null ? '' : ', about ' + Math.round(sf * 100) + '% safe'}. The ${L} hollow ring${L > 1 ? 's are its liberties' : ' is its only liberty'}: empty points touching it. ${other} must fill ${L > 1 ? 'all ' + L : 'it'} to capture the group. ${st}`);
+    `${nameOf(col)} group (outlined): ${ch.stones.length} stone${ch.stones.length > 1 ? 's' : ''}${sf == null ? '' : ', about ' + Math.round(sf * 100) + '% safe'}. The ${L} hollow ring${L > 1 ? 's are its liberties' : ' is its only liberty'}: empty points touching it. ${other} must fill ${L > 1 ? 'all ' + L : 'it'} to capture the group. ${st}`.trim());
   play.marks = null; play.inspected = { stones: ch.stones, libs: ch.libs }; renderPlay();
 }
 async function aiMove(keepNote) {
@@ -707,6 +726,7 @@ function showScore() {
   const b = play.b, t = E.territory(b, play.dead);
   play.terr = t.owner;
   const white = t.white + play.komi, black = t.black, diff = black - white;
+  if (play.two) { showTwoScore(black, white, t.white, diff); return; }
   const youWin = (diff > 0) === (play.color === BLACK);
   const res = $('#pResult'); res.hidden = false;
   res.innerHTML = `<span class="label">Final count (area scoring)</span><span class="big">${youWin ? 'You win' : 'Computer wins'} by ${Math.abs(diff)}</span>
@@ -716,6 +736,15 @@ function showScore() {
   setCoach($('#pCoach'), youWin ? 'good' : '', 'Result', (youWin ? 'Nice game.' + streakNote() : 'Turn on Territory next game: it shows where the computer thinks the points are going while you play.') + ' The game is saved in Past games.');
   renderPlay();
 }
+function showTwoScore(black, white, area, diff) {
+  const winner = nameOf(diff > 0 ? BLACK : WHITE), res = $('#pResult'); res.hidden = false;
+  res.innerHTML = `<span class="label">Final count (area scoring)</span><span class="big">${winner} wins by ${Math.abs(diff)}</span>
+    <span class="caps">Black ${black} · White ${area} + ${play.komi} komi = ${white}</span>
+    <p class="muted">Faded stones are the computer's guess at which are dead. Check them together: tap a group to switch it between alive and dead, and the count updates.</p>`;
+  saveCurrent(winner.toLowerCase(), Math.abs(diff));
+  setCoach($('#pCoach'), '', 'Result', `${winner} wins by ${Math.abs(diff)}. Tap any group that is marked wrong. If you disagree about one, tap Undo to take back the last pass and play it out.`);
+  renderPlay();
+}
 function toggleDead(p) {
   if (!play.dead || !play.b.s[p] || play.thinking) return;
   const ch = play.b.chain(p), v = play.dead[p] ? 0 : 1;
@@ -723,9 +752,11 @@ function toggleDead(p) {
   showScore();
 }
 $('#pPass').onclick = () => {
-  if (play.thinking || play.over || play.toMove !== play.color) return;
-  pushHist(); play.b.play(-1, play.color); play.passes++; play.toMove = 3 - play.color; play.ghost = -1; recMove(-1, play.color);
+  if (play.thinking || play.over || play.toMove !== me()) return;
+  const col = me();
+  pushHist(); play.b.play(-1, col); play.passes++; play.toMove = 3 - col; play.ghost = -1; play.marks = null; recMove(-1, col);
   if (play.passes >= 2) { endGame(); return; }
+  if (play.two) { setCoach($('#pCoach'), '', 'Pass', `${nameOf(col)} passed. If ${nameOf(3 - col)} passes too, the game ends and gets counted.`); renderPlay(); return; }
   setCoach($('#pCoach'), '', 'Pass', 'You passed. Passing is right only when every border is closed and no group is in danger.');
   renderPlay(); aiMove(true);
 };
@@ -733,12 +764,12 @@ $('#pUndo').onclick = () => {
   if (!play.hist.length) return;
   if (play.thinking) { play.token++; makeWorker(); play.thinking = false; }
   let h;
-  do { h = play.hist.pop(); } while (play.hist.length && h.toMove !== play.color);
-  if (h.toMove !== play.color) { newGame(); return; }
+  do { h = play.hist.pop(); } while (!play.two && play.hist.length && h.toMove !== play.color); // two players: one move at a time
+  if (!play.two && h.toMove !== play.color) { newGame(); return; }
   play.b = h.s; play.toMove = h.toMove; play.passes = h.passes; play.own = h.own; play.win = h.win; play.moveNo = h.moveNo;
   play.moves.length = play.hist.length;
-  play.over = false; play.dead = null; play.terr = null; play.ghost = -1; play.marks = null; $('#pResult').hidden = true;
-  setCoach($('#pCoach'), '', 'Undo', 'Took back your last move. Try a different idea.');
+  play.over = false; play.dead = null; play.terr = null; play.ghost = -1; play.marks = null; play.inspected = null; $('#pResult').hidden = true;
+  setCoach($('#pCoach'), '', 'Undo', play.two ? `Took back ${nameOf(play.toMove)}'s last move.` : 'Took back your last move. Try a different idea.');
   renderPlay();
 };
 $('#pHint').onclick = async () => {
@@ -760,11 +791,13 @@ $('#tInspect').onclick = () => { play.inspect = !play.inspect; play.marks = null
 play.view.onTap = userPlay;
 
 /* ================= GAME HISTORY ================= */
+// two-player games: two:true, level null, result 'black'|'white'|'open', no win%; they stay out of the record against the computer
 // record: {id, date, size, level, handi, color, komi, setup:[p], moves:[[p, yourWin%|null]], result:'win'|'loss'|'open', margin, from}
 const games = { list: store.get('games', []) };
 const MAX_GAMES = 400;
 function saveGames() { if (games.list.length > MAX_GAMES) games.list.length = MAX_GAMES; store.set('games', games.list); }
 function recMove(p, c) {
+  if (play.two) { play.moves.push([p, null]); if (play.moves.length >= 6) saveCurrent(); return; }
   play.moves.push([p, c !== play.color ? Math.round((1 - play.win) * 100) : null]);
   if (c !== play.color && play.moves.length >= 6) saveCurrent();
 }
@@ -772,7 +805,7 @@ function saveCurrent(result, margin) {
   if (!play.gameId) return;
   let g = games.list.find(x => x.id === play.gameId);
   if (!g) {
-    g = { id: play.gameId, date: Date.now(), size: play.size, level: play.level, handi: play.handi, color: play.color, komi: play.komi, setup: play.setup.slice(), from: play.from || null };
+    g = { id: play.gameId, date: Date.now(), size: play.size, level: play.two ? null : play.level, two: play.two, handi: play.handi, color: play.color, komi: play.komi, setup: play.setup.slice(), from: play.from || null };
     games.list.unshift(g);
   }
   g.moves = play.moves.map(m => m.slice());
@@ -789,9 +822,9 @@ function startRecord(from) {
 }
 const levelName = (l) => LEVELS[l] ? LEVELS[l].name : '?';
 const handiName = (h) => h > 1 ? `${h} stones` : h === 1 ? '1 stone' : 'even';
-const setupName = (g) => `${g.size}×${g.size} · ${levelName(g.level)} · ${handiName(g.handi)}`;
-const youName = (g) => g.color === BLACK ? 'you Black' : 'you White';
-function resultName(g) { return g.result === 'win' ? `Win by ${g.margin}` : g.result === 'loss' ? `Loss by ${g.margin}` : 'Unfinished'; }
+const setupName = (g) => `${g.size}×${g.size} · ${g.two ? 'Two players' : levelName(g.level)} · ${handiName(g.handi)}`;
+const youName = (g) => g.two ? '' : ' · ' + (g.color === BLACK ? 'you Black' : 'you White');
+function resultName(g) { return g.result === 'black' ? `Black won by ${g.margin}` : g.result === 'white' ? `White won by ${g.margin}` : g.result === 'win' ? `Win by ${g.margin}` : g.result === 'loss' ? `Loss by ${g.margin}` : 'Unfinished'; }
 function replayBoard(g, upto) { // board after `upto` moves
   const b = new E.Board(g.size);
   for (const p of g.setup) b.set(p, BLACK);
@@ -834,9 +867,10 @@ function showHistory() {
 $('#pHistory').onclick = showHistory;
 $('#hBack').onclick = () => { $('#histView').hidden = true; $('#playMain').hidden = false; requestAnimationFrame(() => play.view.draw()); };
 function renderHistList() {
-  const done = games.list.filter(g => g.result !== 'open');
+  const done = games.list.filter(g => g.result === 'win' || g.result === 'loss'), open = games.list.filter(g => g.result === 'open').length;
+  const pairs = games.list.length - done.length - open; // finished two-player games
   const wins = done.filter(g => g.result === 'win').length;
-  $('#hSummary').textContent = games.list.length ? `${games.list.length} game${games.list.length > 1 ? 's' : ''} saved · ${wins} won, ${done.length - wins} lost${games.list.length > done.length ? ', ' + (games.list.length - done.length) + ' unfinished' : ''}` : 'No games yet. Finished games save here automatically, and so does any game you leave after a few moves.';
+  $('#hSummary').textContent = games.list.length ? `${games.list.length} game${games.list.length > 1 ? 's' : ''} saved · ${wins} won, ${done.length - wins} lost${pairs ? ', ' + pairs + ' two-player' : ''}${open ? ', ' + open + ' unfinished' : ''}` : 'No games yet. Finished games save here automatically, and so does any game you leave after a few moves.';
   // progress by setting
   const P = $('#hProgress'); P.innerHTML = '';
   const rs = streaks().sort((a, b) => b.g.date - a.g.date).slice(0, 6);
@@ -851,7 +885,7 @@ function renderHistList() {
   for (const g of games.list) {
     const card = document.createElement('button'); card.className = 'gcard ' + g.result;
     const d = new Date(g.date);
-    card.innerHTML = `<canvas></canvas><span class="body"><span class="t">${resultName(g)}</span><span class="s">${setupName(g)} · ${youName(g)}</span><span class="s">${g.moves.length} moves · ${d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}, ${d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}${g.from ? ' · replayed' : ''}</span></span>`;
+    card.innerHTML = `<canvas></canvas><span class="body"><span class="t">${resultName(g)}</span><span class="s">${setupName(g)}${youName(g)}</span><span class="s">${g.moves.length} moves · ${d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}, ${d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}${g.from ? ' · replayed' : ''}</span></span>`;
     card.onclick = () => openReplay(g);
     L.appendChild(card);
     const { b } = replayBoard(g, g.moves.length);
@@ -871,7 +905,7 @@ function openReplay(g) {
   hist.g = g; hist.i = g.moves.length; hist.swing = biggestSwing(g);
   $('#histList').hidden = true; $('#histReplay').hidden = false;
   $('#rTitle').textContent = resultName(g);
-  $('#rSub').textContent = `${setupName(g)} · ${youName(g)} · komi ${g.komi}`;
+  $('#rSub').textContent = `${setupName(g)}${youName(g)} · komi ${g.komi}`;
   $('#rSlider').max = g.moves.length; $('#rSwing').disabled = !hist.swing;
   renderReplay(); window.scrollTo({ top: 0 });
 }
@@ -882,9 +916,10 @@ function renderReplay() {
   hist.view.show({ n: g.size, stones: b.s, board: b, last });
   $('#rSlider').value = i;
   $('#rMeter').style.width = winAt(g, i) + '%';
-  const mover = 3 - toMove, who = mover === g.color ? 'You' : 'Computer';
-  $('#rMove').textContent = i === 0 ? `Start · ${g.moves.length} moves` : `Move ${i} of ${g.moves.length} · ${who} (${nameOf(mover)}) ${last < 0 ? 'passed' : 'at ' + coord(last, g.size)}`;
-  $('#rWin').textContent = `Your chances: ${winAt(g, i)}%`;
+  const mover = 3 - toMove, who = g.two ? nameOf(mover) : `${mover === g.color ? 'You' : 'Computer'} (${nameOf(mover)})`;
+  $('#rMove').textContent = i === 0 ? `Start · ${g.moves.length} moves` : `Move ${i} of ${g.moves.length} · ${who} ${last < 0 ? 'passed' : 'at ' + coord(last, g.size)}`;
+  $('#rWin').textContent = g.two ? '' : `Your chances: ${winAt(g, i)}%`;
+  $('#rMeterBox').style.visibility = g.two ? 'hidden' : '';
   const sw = hist.swing;
   if (sw && i === sw.i + 1) setCoach($('#rCoach'), 'warn', 'Swing', `After this move your chances fell about ${sw.drop} points by the computer's next estimate. Try from here puts you back just before it, so you can look for a bigger or more urgent move.`)
   else setCoach($('#rCoach'), '', 'Replay', i === g.moves.length && g.result === 'open' ? 'This game was left unfinished. Try from here picks it back up.' : 'Step through the game. Try from here starts a new game from this exact position.');
@@ -905,7 +940,7 @@ $('#rDelete').onclick = () => {
 $('#rTry').onclick = () => {
   const g = hist.g, upto = hist.swing && hist.i === hist.swing.i + 1 ? hist.swing.i : hist.i; // at the swing, start just before your move
   // load the game's settings, then rebuild the position move by move so Undo still works
-  Object.assign(play, { size: g.size, level: g.level, handi: g.handi, color: g.color });
+  Object.assign(play, { size: g.size, two: !!g.two, level: g.two ? play.level : g.level, handi: g.handi, color: g.color });
   syncSetupUI();
   play.token++; if (play.thinking) makeWorker();
   startRecord(g.id);
@@ -923,9 +958,9 @@ $('#rTry').onclick = () => {
   play.toMove = c; if (play.passes >= 2) play.passes = 0;
   $('#pResult').hidden = true;
   $('#histView').hidden = true; $('#playMain').hidden = false;
-  setCoach($('#pCoach'), '', 'Replay', `Picked up at move ${upto}. ${c === play.color ? 'Your move.' : 'The computer moves first.'} This is saved as a new game.`);
+  setCoach($('#pCoach'), '', 'Replay', `Picked up at move ${upto}. ${play.two ? nameOf(c) + ' to play.' : c === play.color ? 'Your move.' : 'The computer moves first.'} This is saved as a new game.`);
   renderPlay(); requestAnimationFrame(() => play.view.draw());
-  if (play.toMove !== play.color) aiMove(true);
+  if (play.toMove !== me()) aiMove(true);
 };
 
 /* ---------- export / import ---------- */
@@ -951,8 +986,8 @@ $('#hFile').onchange = async (e) => {
 };
 function syncSetupUI() {
   for (const [id, v] of [['#optSize', play.size], ['#optColor', play.color]]) $(id).querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v == v));
-  $('#optLevel').value = play.level; fillHandi();
-  store.set('size', play.size); store.set('level', play.level); store.set('handi', play.handi); store.set('color', play.color);
+  $('#optLevel').value = play.two ? 'two' : play.level; fillHandi();
+  store.set('size', play.size); store.set('level', play.level); store.set('two', play.two); store.set('handi', play.handi); store.set('color', play.color);
 }
 
 /* ================= DRILLS ================= */
